@@ -56,8 +56,8 @@ Nous obtenons donc le code suivant:
     {
     	Ndk::Application application;
 
-	Nz::RenderWindow& mainWindow = application.AddWindow<Nz::RenderWindow>();
-	mainWindow.Create(Nz::VideoMode(800, 600, 32), "Test");
+    	Nz::RenderWindow& mainWindow = application.AddWindow<Nz::RenderWindow>();
+    	mainWindow.Create(Nz::VideoMode(800, 600, 32), "Test");
 
     	return EXIT_SUCCESS;
     }
