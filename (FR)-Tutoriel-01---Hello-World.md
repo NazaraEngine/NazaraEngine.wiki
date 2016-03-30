@@ -72,15 +72,17 @@ _Note: Tout programme graphique contient une boucle principale, responsable de l
 Nous allons donc simplement rajouter ce bout de code à notre programme, après la création de la fenêtre:
 
 ```c++
-    while (application.Run())
-    {
-        Nz::WindowEvent event;
-        while (mainWindow.PollEvent(&event))
+        while (application.Run())
         {
-            if (event.type == Nz::WindowEventType_Quit)
-                application.Quit();
+            Nz::WindowEvent event;
+            while (mainWindow.PollEvent(&event))
+            {
+                if (event.type == Nz::WindowEventType_Quit)
+                    application.Quit();
+            }
+
+            mainWindow.Display();
         }
-    }
 ```
 
 Nous voyons donc notre boucle `while` itérant sur la méthode `Ndk::Application::Run`, cette fonction renvoie `true` tant que l'application est ouverte.
@@ -90,4 +92,55 @@ Comme `PollEvent` renvoie `true` si un événement a été reçu et copié dans 
  
 Le corps de cette boucle étant simple à identifier (nous fermons l'application en cas d'événement `Nz::WindowEventType_Quit`, ce qui correspond à un clic sur le bouton de fermeture de la fenêtre), il ne sert à rien de rester dessus.
 
+Ne vous préoccupez pas de la dernière ligne, elle sert à signaler que le rendu est prêt et que nous pouvons échanger les surfaces de rendu (double-buffering), ce n'est pas important.
+
 Si nous exécutons notre application, nous avons désormais une fenêtre restant ouverte suffisamment longtemps pour pouvoir la fermer, ce qui est déjà un grand pas en soi !
+
+```c++
+    #include <Nazara/Renderer.hpp>
+    #include <NDK/Application.hpp>
+    #include <iostream>
+    
+    int main()
+    {
+        Ndk::Application application;
+
+        Nz::RenderWindow& mainWindow = application.AddWindow<Nz::RenderWindow>();
+        mainWindow.Create(Nz::VideoMode(800, 600, 32), "Test");
+
+        while (application.Run())
+        {
+            Nz::WindowEvent event;
+            while (mainWindow.PollEvent(&event))
+            {
+                if (event.type == Nz::WindowEventType_Quit)
+                    application.Quit();
+            }
+
+            mainWindow.Display();
+        }
+
+        return EXIT_SUCCESS;
+    }
+```
+
+![](http://i.snag.gy/cex7x.jpg)
+
+La prochaine étape consiste à afficher quelque chose dans cette fenêtre, et donc à créer une scène.
+
+_Une scène est une représentation logique de ce qui est contenu dans votre programme, Nazara n'a pas la solution de "scène" en soi mais plutôt de "mondes", chaque monde contenant ses entités._
+
+Nous allons donc rajouter un monde à notre programme, rajoutez donc ces deux lignes avant la boucle principale: 
+```c++
+        Ndk::World& world = application.AddWorld();
+        world.GetSystem<Ndk::RenderSystem>().SetGlobalUp(Nz::Vector3f::Down());
+```
+
+La première ligne va créer notre monde de la même façon que notre fenêtre, en rendant l'application propriétaire.  
+Quant à la seconde ligne, ne vous en préoccupez pas pour le moment, elle est très utile lorsque l'objectif est d'effectuer un rendu 2D car elle inverse le repère Y, mais ce n'est pas utile à savoir pour le moment.
+
+Si vous exécutez de nouveau l'application le seul changement que vous percevrez est que l'intérieur de la fenêtre est devenu noir, signe d'un changement en réalité beaucoup plus profond dans notre application: des systèmes ont été créés et sont maintenant mis à jour à chaque tour de boucle !
+
+_Note: Les systèmes sont un des trois composants majeurs d'un ECS (D'où le nom Entity-Component-System) qui est le système gérant la scène dans le moteur, les systèmes sont responsable de la mise à jour de la scène à chaque image pour un groupe d'entités_
+
+Comme nous n'avons pour le moment aucune entité dans notre monde, rien n'est affiché, cependant le système de rendu (ajouté par défaut lors de la création du monde) va remplir l'image à chaque tour de boucle avec ce qu'il peut afficher: rien du tout.
