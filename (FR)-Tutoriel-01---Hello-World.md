@@ -144,3 +144,22 @@ Si vous exécutez de nouveau l'application le seul changement que vous percevrez
 _Note: Les systèmes sont un des trois composants majeurs d'un ECS (D'où le nom Entity-Component-System) qui est le système gérant la scène dans le moteur, les systèmes sont responsable de la mise à jour de la scène à chaque image pour un groupe d'entités_
 
 Comme nous n'avons pour le moment aucune entité dans notre monde, rien n'est affiché, cependant le système de rendu (ajouté par défaut lors de la création du monde) va remplir l'image à chaque tour de boucle avec ce qu'il peut afficher: rien du tout.
+
+
+La première chose nécessaire dans une scène est un point de vue, autrement dit une caméra, et comme tout est une entité dans un ECS, nous devons créer une première entité !
+```c++
+Ndk::EntityHandle viewEntity = world.CreateEntity();
+```
+
+_Note: Nous récupérons un EntityHandle au lieu d'une référence ou d'un pointeur, la différence est qu'un EntityHandle se met à jour si l'entité bouge de position en mémoire (ce qui peut arriver à la création d'une autre entité) ou si elle est détruite_
+
+Notre entité nouvellement créée ne contient absolument rien, elle est assimilable à un nombre (que vous pouvez récupérer avec `viewEntity->GetId()`) sans autre information, nous devons lui rajouter des **composants** pour stocker des informations et développer une utilité à travers le monde via des **systèmes** chargés de s'occuper des entités possédant certains composants.  
+Cette architecture s'appelle un **ECS** (Entity-Component-System), fonctionnant par composition à l'exécution plutôt que par héritage, selon l'approche classique.
+
+La grande majorité des entités que vous allez créer dans n'importe quelle scène de votre application nécessite un NodeComponent, ce composant donne notamment une position dans l'espace à votre entité, ainsi qu'un système permettant l'héritage.
+
+La syntaxe pour ajouter un composant est celle-ci:
+```viewEntity->AddComponent<Ndk::NodeComponent>();```
+
+La fonction renvoie une référence vers le composant nouvellement créé, nous ne l'utiliserons pas ici car nous n'avons rien à configurer au niveau de la position de l'espace de notre caméra dans cet exemple, veuillez cependant prendre note que cette référence n'est pas faite pour être conservée car elle peut être invalidée à l'ajout d'un autre composant.  
+Si vous désirez garder une référence persistante vers un composant, utilisez la classe `Ndk::NodeComponentHandle` (nom du composant suffixé de "Handle").
