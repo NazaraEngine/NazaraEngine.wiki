@@ -159,7 +159,9 @@ Cette architecture s'appelle un **ECS** (Entity-Component-System), fonctionnant 
 La grande majorité des entités que vous allez créer dans n'importe quelle scène de votre application nécessite un NodeComponent, ce composant donne notamment une position dans l'espace à votre entité, ainsi qu'un système permettant l'héritage.
 
 La syntaxe pour ajouter un composant est celle-ci:
-```viewEntity->AddComponent<Ndk::NodeComponent>();```
+```c++
+viewEntity->AddComponent<Ndk::NodeComponent>();
+```
 
 La fonction renvoie une référence vers le composant nouvellement créé, nous ne l'utiliserons pas ici car nous n'avons rien à configurer au niveau de la position de l'espace de notre caméra dans cet exemple, veuillez cependant prendre note que cette référence n'est pas faite pour être conservée car elle peut être invalidée à l'ajout d'un autre composant.  
 Si vous désirez garder une référence persistante vers un composant, utilisez la classe `Ndk::NodeComponentHandle` (nom du composant suffixé de "Handle").
