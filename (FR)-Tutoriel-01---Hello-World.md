@@ -145,6 +145,7 @@ _Note: Les systèmes sont un des trois composants majeurs d'un ECS (D'où le nom
 
 Comme nous n'avons pour le moment aucune entité dans notre monde, rien n'est affiché, cependant le système de rendu (ajouté par défaut lors de la création du monde) va remplir l'image à chaque tour de boucle avec ce qu'il peut afficher: rien du tout.
 
+![](http://i.snag.gy/O32bi.jpg)
 
 La première chose nécessaire dans une scène est un point de vue, autrement dit une caméra, et comme tout est une entité dans un ECS, nous devons créer une première entité !
 ```c++
@@ -165,3 +166,18 @@ viewEntity->AddComponent<Ndk::NodeComponent>();
 
 La fonction renvoie une référence vers le composant nouvellement créé, nous ne l'utiliserons pas ici car nous n'avons rien à configurer au niveau de la position de l'espace de notre caméra dans cet exemple, veuillez cependant prendre note que cette référence n'est pas faite pour être conservée car elle peut être invalidée à l'ajout d'un autre composant.  
 Si vous désirez garder une référence persistante vers un composant, utilisez la classe `Ndk::NodeComponentHandle` (nom du composant suffixé de "Handle").
+
+Le deuxième et dernier composant que nous ajouterons à cette entité est liée à la fonction que nous souhaitons lui donner, un `CameraComponent`.  
+Ce composant est utilisé par le système de rendu (souvenez-vous, le `RenderSystem`) en association avec le `NodeComponent` pour donner toutes les informations utiles à notre rendu.
+
+Ajoutez donc le code suivant:  
+```c++
+Ndk::CameraComponent& viewer = viewEntity->AddComponent<Ndk::CameraComponent>();
+viewer.SetTarget(&mainWindow);
+viewer.SetProjectionType(Nz::ProjectionType_Orthogonal);
+```
+
+La première ligne va, sans grande surprise, créer et ajouter le composant à notre entité, mais les lignes suivantes sont plus intéressantes:
+`viewer.SetTarget(&mainWindow);` va préciser la cible du rendu, c'est-à-dire l'endroit où sera envoyé le résultat du rendu par la carte graphique, dans notre cas nous désirons afficher le résultat sur notre fenêtre.  
+
+_Note: La différence entre une fenêtre `Window` et `RenderWindow` est que cette dernière peut être utilisée pour afficher le rendu, mais il est également possible d'effectuer du rendu sans l'afficher directement via la classe `RenderTexture`, cela s'appelle le Render-To-Texture, ou RTT, nous verrons cette fonctionnalité plus en détail dans un autre tutoriel.
