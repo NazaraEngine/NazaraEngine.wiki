@@ -340,7 +340,7 @@ Rajoutez ce dernier bout de code avant la boucle:
     nodeComponent.SetPosition(mainWindow.GetWidth() / 2 - textBox.width / 2, mainWindow.GetHeight() / 2 - textBox.height / 2);
 ```
 
-Ce qu'il fait est clair, nous récupérons l'AABB du composant graphique de notre entité, c'est-à-dire la 'boite' qui englobe tout ce que nous affichons, nous nous serons ensuite des dimensions de notre texte et de la fenêtre pour positionner le texte exactement au centre de celle-ci.
+Ce qu'il fait est clair, nous récupérons l'AABB du composant graphique de notre entité, c'est-à-dire la 'boite' qui englobe tout ce que nous affichons, nous nous servons ensuite des dimensions de notre texte et de la fenêtre pour positionner le texte exactement au centre de celle-ci.
 
 ![](http://i.snag.gy/8ZzA2.jpg)
 
