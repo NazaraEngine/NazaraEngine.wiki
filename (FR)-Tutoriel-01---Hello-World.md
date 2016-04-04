@@ -1,3 +1,5 @@
+## Tutoriel 01 - Afficher un Hello world !
+
 Ce tutoriel vous expliquera comment concevoir en quelques lignes à peine une application fenêtrée avec Nazara, disposant d'un monde régit par un ECS ainsi qu'un élément graphique.
 
 Nous allons utiliser ici deux bibliothèques distinctes : Nazara Engine (Représenté par le namespace Nz) et Nazara Development Kit (NDK, représenté par le namespace Ndk).
@@ -9,7 +11,7 @@ Nous partirons de ce code de base, courant en C++:
     
     int main()
     {
-    	return EXIT_SUCCESS;
+        return EXIT_SUCCESS;
     }
 ```
 Pour commencer, nous allons instancier un objet de type `Ndk::Application`, l'application représente la classe centrale du design de conception du NDK, et permet de gérer les fenêtres et _mondes_ de notre projet.
@@ -20,8 +22,8 @@ Pour commencer, nous allons instancier un objet de type `Ndk::Application`, l'ap
     
     int main()
     {
-    	Ndk::Application application;
-    	return EXIT_SUCCESS;
+        Ndk::Application application;
+        return EXIT_SUCCESS;
     }
 ```
 
@@ -34,8 +36,8 @@ L'application est également la classe qui va initialiser et libérer le moteur,
 La prochaine étape qui nous intéresse consiste à créer une fenêtre, cela se fait aisément:
 
 ```c++
-	Nz::RenderWindow& mainWindow = application.AddWindow<Nz::RenderWindow>();
-	mainWindow.Create(Nz::VideoMode(800, 600, 32), "Test");
+    Nz::RenderWindow& mainWindow = application.AddWindow<Nz::RenderWindow>();
+    mainWindow.Create(Nz::VideoMode(800, 600, 32), "Test");
 ```
 
 La première ligne demande à notre application d'instancier un objet fenêtre de type `Nz::RenderWindow` (étant donné que nous désirons effectuer un rendu à l'intérieur), cette classe faisant partie du module de rendu de Nazara, nous n'oublierons pas d'inclure `Nazara/Renderer.hpp`.  
@@ -54,12 +56,12 @@ Nous obtenons donc le code suivant:
     
     int main()
     {
-    	Ndk::Application application;
+        Ndk::Application application;
 
-    	Nz::RenderWindow& mainWindow = application.AddWindow<Nz::RenderWindow>();
-    	mainWindow.Create(Nz::VideoMode(800, 600, 32), "Test");
+        Nz::RenderWindow& mainWindow = application.AddWindow<Nz::RenderWindow>();
+        mainWindow.Create(Nz::VideoMode(800, 600, 32), "Test");
 
-    	return EXIT_SUCCESS;
+        return EXIT_SUCCESS;
     }
 ```
 
@@ -177,7 +179,236 @@ viewer.SetTarget(&mainWindow);
 viewer.SetProjectionType(Nz::ProjectionType_Orthogonal);
 ```
 
-La première ligne va, sans grande surprise, créer et ajouter le composant à notre entité, mais les lignes suivantes sont plus intéressantes:
+La première ligne va, sans grande surprise, créer et ajouter le composant à notre entité, mais les lignes suivantes sont plus intéressantes:  
 `viewer.SetTarget(&mainWindow);` va préciser la cible du rendu, c'est-à-dire l'endroit où sera envoyé le résultat du rendu par la carte graphique, dans notre cas nous désirons afficher le résultat sur notre fenêtre.  
 
 _Note: La différence entre une fenêtre `Window` et `RenderWindow` est que cette dernière peut être utilisée pour afficher le rendu, mais il est également possible d'effectuer du rendu sans l'afficher directement via la classe `RenderTexture`, cela s'appelle le Render-To-Texture, ou RTT, nous verrons cette fonctionnalité plus en détail dans un autre tutoriel.
+
+La troisième et dernière ligne, `viewer.SetProjectionType(Nz::ProjectionType_Orthogonal);`, va spécifier que nous voulons une _projection_ orthogonale (au lieu d'une projection en perspective par défaut), je vous invite à vous renseigner sur les matrices de projection si vous souhaitez plus de détails, sinon souvenez-vous juste qu'il faut le préciser si nous voulons un rendu bi-dimensionnel.
+
+```c++
+#include <Nazara/Renderer.hpp>
+#include <Nazara/Utility.hpp>
+#include <NDK/Application.hpp>
+#include <NDK/Components.hpp>
+#include <NDK/Systems.hpp>
+#include <iostream>
+
+int main()
+{
+    Ndk::Application application;
+
+    Nz::RenderWindow& mainWindow = application.AddWindow<Nz::RenderWindow>();
+    mainWindow.Create(Nz::VideoMode(800, 600, 32), "Test");
+
+    Ndk::World& world = application.AddWorld();
+    world.GetSystem<Ndk::RenderSystem>().SetGlobalUp(Nz::Vector3f::Down());
+
+    Ndk::EntityHandle viewEntity = world.CreateEntity();
+    viewEntity->AddComponent<Ndk::NodeComponent>();
+
+    Ndk::CameraComponent& viewer = viewEntity->AddComponent<Ndk::CameraComponent>();
+    viewer.SetTarget(&mainWindow);
+    viewer.SetProjectionType(Nz::ProjectionType_Orthogonal);
+
+    while (application.Run())
+    {
+        Nz::WindowEvent event;
+        while (mainWindow.PollEvent(&event))
+        {
+            if (event.type == Nz::WindowEventType_Quit)
+                application.Quit();
+        }
+
+        mainWindow.Display();
+    }
+
+    return EXIT_SUCCESS;
+}
+```
+
+Nous avons presque terminé, maintenant que nous avons de quoi afficher, il ne nous manque que quelque chose à afficher !  
+Pour perpétuer la belle tradition des hello worlds, nous allons afficher à l'écran du texte.
+
+Pour se faire, nous aurons besoins de deux nouvelles classes dédiées à la gestion des textes d'un point de vue graphique, rassurez-vous elles sont plutôt simples:
+* **Nz::SimpleTextDrawer:** Le dessinateur, c'est cette classe qui est responsable de positionner chaque lettre au bon endroit, de leur appliquer une couleur, une taille, etc.
+* **Nz::TextSprite:** Le sprite textuel, c'est lui qui va afficher le texte que nous lui aurons associé, cette classe fait partie du module graphique et nous l’inclurons donc.
+
+_Note: `SimpleTextDrawer` n'est qu'une implémentation d'un TextDrawer, faite pour gérer un texte d'une même police, couleur, taille et style, plus tard nous verrons la classe `RichTextDrawer`, faite pour mélanger plusieurs polices, styles, etc. ensemble._
+
+Rajoutons donc ces deux lignes:  
+```c++
+    Nz::TextSpriteRef textSprite = Nz::TextSprite::New();
+    textSprite->Update(Nz::SimpleTextDrawer::Draw("Hello world !", 72));
+```
+
+La première ligne va récupérer une référence (`TextSpriteRef` étant un alias de `ObjectRef<TextSprite>`), un pointeur intelligent à compteur (équivalent au shared_ptr), sur notre objet nouvellement créé.  
+La seconde ligne va sans surprise faire appel à notre drawer pour dessiner le texte et recevoir le résultat.
+
+_Note: Un TextDrawer n'a pas besoin de vivre aussi longtemps que le TextSprite, à vrai dire le TextDrawer n'est utilisé par le TextSprite qu'au moment de l'appel à `TextSprite::Update`._
+
+Comme nous avons juste besoin de notre `SimpleTextDrawer` une seule fois, nous pouvons utiliser la méthode statique `Draw` pour récupérer une instance à usage unique, cependant il peut être utile parfois de conserver cette instance (attention que notre TextSprite ne possède que des informations brutes pour la carte graphique, les informations de couleur, de police et même le texte affichés ne peuvent être récupérés qu'au niveau du `TextDrawer`).
+
+Cette méthode statique possède la signature suivante:  
+```c++
+static SimpleTextDrawer Draw(const String& str, unsigned int characterSize, UInt32 style = TextStyle_Regular, const Color& color = Color::White);
+```
+
+Je vous invite donc à changer les paramètres utilisés à votre guise !
+
+Maintenant que nous avons quelque chose à afficher, il nous reste une dernière étape: créer une entité pour afficher notre texte, vous connaissez le début:
+
+```c++
+    Ndk::EntityHandle text = world.CreateEntity();
+    Ndk::NodeComponent& nodeComponent = text->AddComponent<Ndk::NodeComponent>();
+```
+
+Nous gardons une référence sur notre composant, elle nous sera utile pour la suite.
+
+Rajoutons maintenant un composant graphique, c'est-à-dire un `Ndk::GraphicsComponent`, ce composant très simple est un point d'ancrage sur lequel nous pouvons attacher la plupart des choses pouvant être affichées à l'écran, qui font partie de la catégorie des **représentables instanciés** (un même objet pouvant être attachés à un nombre illimité d'entités,  nous verrons tout ceci plus en détail dans un autre tutoriel), dont le `TextSprite` fait partie.
+
+Rajoutez donc ce code:  
+```c++
+    Ndk::GraphicsComponent& graphicsComponent = text->AddComponent<Ndk::GraphicsComponent>();
+    graphicsComponent.Attach(textSprite);
+```
+
+Et observez le résultat !
+
+```c++
+#include <Nazara/Graphics.hpp>
+#include <Nazara/Renderer.hpp>
+#include <Nazara/Utility.hpp>
+#include <NDK/Application.hpp>
+#include <NDK/Components.hpp>
+#include <NDK/Systems.hpp>
+#include <NDK/World.hpp>
+#include <iostream>
+
+int main()
+{
+    Ndk::Application application;
+
+    Nz::RenderWindow& mainWindow = application.AddWindow<Nz::RenderWindow>();
+    mainWindow.Create(Nz::VideoMode(800, 600, 32), "Test");
+
+    Ndk::World& world = application.AddWorld();
+    world.GetSystem<Ndk::RenderSystem>().SetGlobalUp(Nz::Vector3f::Down());
+
+
+    Ndk::EntityHandle viewEntity = world.CreateEntity();
+    viewEntity->AddComponent<Ndk::NodeComponent>();
+
+    Ndk::CameraComponent& viewer = viewEntity->AddComponent<Ndk::CameraComponent>();
+    viewer.SetTarget(&mainWindow);
+    viewer.SetProjectionType(Nz::ProjectionType_Orthogonal);
+
+
+    Nz::TextSpriteRef textSprite = Nz::TextSprite::New();
+    textSprite->Update(Nz::SimpleTextDrawer::Draw("Hello world !", 72));
+
+    Ndk::EntityHandle text = world.CreateEntity();
+    Ndk::NodeComponent& nodeComponent = text->AddComponent<Ndk::NodeComponent>();
+
+    Ndk::GraphicsComponent& graphicsComponent = text->AddComponent<Ndk::GraphicsComponent>();
+    graphicsComponent.Attach(textSprite);
+
+    while (application.Run())
+    {
+        Nz::WindowEvent event;
+        while (mainWindow.PollEvent(&event))
+        {
+            if (event.type == Nz::WindowEventType_Quit)
+                application.Quit();
+        }
+
+        mainWindow.Display();
+    }
+
+    return EXIT_SUCCESS;
+}
+```
+
+![](http://i.snag.gy/21ZM2.jpg)
+
+Enfin quelque chose à l'écran !  
+Le point d'origine du texte (et des sprites en général) étant le repère en haut à gauche, notre texte se retrouve collé au coin de la fenêtre, voyons si nous pouvons arranger ça.
+
+Rajoutez ce dernier bout de code avant la boucle:  
+```c++
+    Nz::Boxf textBox = graphicsComponent.GetBoundingVolume().aabb;
+    nodeComponent.SetPosition(mainWindow.GetWidth() / 2 - textBox.width / 2, mainWindow.GetHeight() / 2 - textBox.height / 2);
+```
+
+Ce qu'il fait est clair, nous récupérons l'AABB du composant graphique de notre entité, c'est-à-dire la 'boite' qui englobe tout ce que nous affichons, nous nous serons ensuite des dimensions de notre texte et de la fenêtre pour positionner le texte exactement au centre de celle-ci.
+
+![](http://i.snag.gy/8ZzA2.jpg)
+
+Avec notre code final:
+```c++
+#include <Nazara/Graphics.hpp>
+#include <Nazara/Renderer.hpp>
+#include <Nazara/Utility.hpp>
+#include <NDK/Application.hpp>
+#include <NDK/Components.hpp>
+#include <NDK/Systems.hpp>
+#include <NDK/World.hpp>
+#include <iostream>
+
+int main()
+{
+    Ndk::Application application;
+
+    Nz::RenderWindow& mainWindow = application.AddWindow<Nz::RenderWindow>();
+    mainWindow.Create(Nz::VideoMode(800, 600, 32), "Test");
+
+    Ndk::World& world = application.AddWorld();
+    world.GetSystem<Ndk::RenderSystem>().SetGlobalUp(Nz::Vector3f::Down());
+
+
+    Ndk::EntityHandle viewEntity = world.CreateEntity();
+    viewEntity->AddComponent<Ndk::NodeComponent>();
+
+    Ndk::CameraComponent& viewer = viewEntity->AddComponent<Ndk::CameraComponent>();
+    viewer.SetTarget(&mainWindow);
+    viewer.SetProjectionType(Nz::ProjectionType_Orthogonal);
+
+
+    Nz::TextSpriteRef textSprite = Nz::TextSprite::New();
+    textSprite->Update(Nz::SimpleTextDrawer::Draw("Hello world !", 72));
+
+    Ndk::EntityHandle text = world.CreateEntity();
+    Ndk::NodeComponent& nodeComponent = text->AddComponent<Ndk::NodeComponent>();
+
+    Ndk::GraphicsComponent& graphicsComponent = text->AddComponent<Ndk::GraphicsComponent>();
+    graphicsComponent.Attach(textSprite);
+
+    Nz::Boxf textBox = graphicsComponent.GetBoundingVolume().aabb;
+    nodeComponent.SetPosition(mainWindow.GetWidth() / 2 - textBox.width / 2, mainWindow.GetHeight() / 2 - textBox.height / 2);
+
+    while (application.Run())
+    {
+        Nz::WindowEvent event;
+        while (mainWindow.PollEvent(&event))
+        {
+            if (event.type == Nz::WindowEventType_Quit)
+                application.Quit();
+        }
+
+        mainWindow.Display();
+    }
+
+    return EXIT_SUCCESS;
+}
+```
+
+***
+
+## Bonus
+
+Notre fond noir étant un peu triste, voici une ligne vous permettant de changer sa couleur:
+```c++
+    world.GetSystem<Ndk::RenderSystem>().SetDefaultBackground(Nz::ColorBackground::New(Nz::Color(192, 100, 100)));
+```
+
+Je vous invite à expérimenter comme bon vous semble !
