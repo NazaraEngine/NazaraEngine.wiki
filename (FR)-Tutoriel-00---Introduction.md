@@ -52,4 +52,33 @@ _Note: Il est prévu par la suite que le moteur sorte par version sous la forme 
 
 Attendez que le téléchargement du code source du moteur se termine, ouvrez l'archive et rendez-vous dans le dossier **build**.
 
--- En cours d'écriture --
+![](https://i.snag.gy/7eSaRV.jpg)
+
+Le moteur utilise [Premake](https://premake.github.io) comme outil de génération d'IDE, cet outil étant à la fois simple et léger tout en étant très puissant il sert également pour d'autres tâches (par exemple la génération de certains includes, ou l'encodage de fichiers dans l'exécutable directement).  
+
+Remarquez que des fichiers .bat sous disponibles aux personnes sous Windows pour générer directement ce qu'ils souhaitent, mais n'ayez pas de crainte si vous êtes sur une autre plateforme, nous verrons ça ensemble. :wink: 
+
+Je voudrais seulement attirer votre attention sur l'option "OneLibrary" (--united en ligne de commande) qui vous permet de compiler tous les modules de Nazara en une seule bibliothèque dynamique (NazaraEngine.dll) plutôt qu'une par module (NazaraCore.dll, NazaraAudio.dll, etc.), cette différence n'a aucune importante sur le bon fonctionnement de votre application ni sur son développement, c'est plutôt une option "esthétique".
+
+__Note: Cette option n'est pas recommandée sur les systèmes d'exploitations disposant d'un gestionnaire de paquet (Debian, etc.)__
+
+La suite dépend de votre IDE ainsi que de votre plateforme.
+
+___
+
+## Microsoft Visual Studio 2015 (Windows)
+
+_Note: Les versions antérieures de Visual Studio ne supportent pas suffisamment le C++14 pour être utilisées_
+
+Je vais partir du principe que vous utilisez Windows pour celui-ci :smile: 
+
+Visual Studio 2015 est l'outil majoritairement utilisé pour le développement du moteur, il est donc à peu près certain que vous ne risquez rien en utilisant cet IDE gratuit (version Community) et très complet.  
+
+Double-cliquez sur le fichier "Build_VS2015" ou "Build_VS2015_OneLibrary", selon ce que vous préférez.
+
+_Note: Il se peut que Windows vous demande par sécurité si vous voulez vraiment exécuter le fichier de commande, pas d'inquiétude, seul le dossier dans lequel se trouve Nazara sera affecté par Premake et aucune opération dangereuse n'est effectuée._  
+![](https://i.snag.gy/YkBJHT.jpg)
+
+Une console s'ouvre alors brièvement sous vos yeux et se ferme aussitôt, à la fin un dossier "vs2015" doit avoir fait son apparition (rafraichissez si ce n'est pas le cas).
+
+**Toujours en cours d'édition**
