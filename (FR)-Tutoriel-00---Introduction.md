@@ -117,7 +117,7 @@ Vous pouvez maintenant lancer les exemples par le biais de Visual Studio (pour �
 
 **En rédaction**
 
-[https://www.youtube.com/watch?v=WH1Y-Y1j0LU](Guide vidéo un peu dépassé mais valable, en attendant le tutoriel écrit.)
+[Guide vidéo un peu dépassé mais valable, en attendant le tutoriel écrit.](https://www.youtube.com/watch?v=WH1Y-Y1j0LU)
 
  ___
 
