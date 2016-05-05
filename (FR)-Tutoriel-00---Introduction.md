@@ -35,7 +35,7 @@ La séparation entre NDK et le reste du moteur se fait clairement dans le code v
 
 Maintenant que les présentations sont faites, il convient de vous apprendre à utiliser le moteur, mais encore avant ça, de l'installer.
 
-# Installation
+# Compilation
 
 **/!\**  
 Attention, il est important que vous compreniez que le moteur de jeu Nazara est en développement continuel, cela ne signifie pas qu'il est instable mais qu'il est incomplet et manque de certaines fonctionnalités plus avancées, si une fonctionnalité vous est nécessaire ou fonctionne mal, n'hésitez pas à [le signaler](https://github.com/DigitalPulseSoftware/NazaraEngine/issues) sur le dépôt GitHub en français ou en anglais.  
@@ -81,4 +81,73 @@ _Note: Il se peut que Windows vous demande par sécurité si vous voulez vraimen
 
 Une console s'ouvre alors brièvement sous vos yeux et se ferme aussitôt, à la fin un dossier "vs2015" doit avoir fait son apparition (rafraichissez si ce n'est pas le cas).
 
-**Toujours en cours d'édition**
+À l'intérieur de ce dossier, vous trouverez deux solutions, "NazaraEngine.sln" et "NazaraExtlibs.sln".
+
+![](https://i.snag.gy/SJnZPi.jpg)
+
+La première solution, celle qui nous intéresse, permet de compiler le moteur ainsi que ses exemples, la seconde est utile pour compiler certaines bibliothèques externes dont dépend Nazara, dans le cas où les binaires précompilés fournis de base ne seraient pas compatibles (ce n'est pas notre cas sous Visual Studio 2015, nous pouvons donc passer cette étape).
+
+Ouvrez donc "NazaraEngine.sln" dans Visual Studio, voici ce que vous devriez voir:
+
+![](https://i.snag.gy/9BlrLZ.jpg)
+
+Tout en haut, choisissez la configuration qui vous intéresse (Debug/Release, 32/64 bits) en tenant compte de ces points-ci:  
+
+1. En mode Debug, le moteur active de nombreuses vérifications supplémentaires pour vérifier que vous l'utilisez correctement (au détriment des performances), et par extension qu'il fonctionne correctement, ce n'est absolument pas un mécanisme parfait mais je vous recommande fort de l'utiliser pour le développement de votre application, plus particulièrement pour les premiers jours (vous préférez certainement avoir une erreur "L'argument X est invalide" plutôt qu'un crash à l'exécution).  
+2. Les applications Windows 32 bits tournent sur les systèmes 64 bits, mais l'inverse n'est pas vrai, cependant les systèmes 32 bits se font rares de nos jours et votre application pourrait être légèrement plus performante en 64 bits.  
+Néanmoins si votre objectif est de distribuer votre application, je vous suggère de faire au moins une version 32 bits.
+
+Une fois votre choix effectué, compilez la solution sans autre configuration, attention que cette opération peut durer plusieurs minutes (selon votre ordinateur) et utiliser la totalité de votre processeur durant ce laps de temps.
+
+Une fois l'opération effectuée, et que Visual Studio vous a annoncé que tout a été compilé, les binaires du moteur (sous forme de .dll) sont apparues dans le dossier lib à la racine du dossier de Nazara et les exemples sont compilés sous forme d'exécutables dans le dossier examples/bin.
+
+Vous pouvez maintenant lancer les exemples par le biais de Visual Studio (pour éviter d'avoir à copier les bibliothèques compilées dans le dossier exemple), si vous ignorez comment faire il vous suffit de:
+
+1. Faire un clic droit sur l'exemple qui vous intéresse (par exemple DemoFirstScene)
+2. Le définir comme projet de démarrage (Set as StartUp project en anglais)
+3. Démarrer avec Ctrl+F5 (Ctrl maintenir Ctrl indique que vous ne voulez pas du débuggeur).
+4. ???
+5. Profit!
+
+À ce stade, si vous avez bien suivi les instructions et qu'il n'y a pas eu d'erreur, le projet devrait être lancé sans problème !
+
+ ___
+
+## Code::Blocks (Windows)
+
+**En rédaction**
+
+[https://www.youtube.com/watch?v=WH1Y-Y1j0LU](Guide vidéo un peu dépassé mais valable, en attendant le tutoriel écrit.)
+
+ ___
+
+## Code::Blocks (Linux)
+
+**En rédaction**
+
+ ___
+
+## CodeLite (Windows)
+
+**Très similaire à Code::Blocks**
+
+ ___
+
+## Make (Linux)
+
+**En rédaction**
+
+ ___
+
+# Utilisation du moteur en dehors des exemples
+
+Si vous désirez faire un projet indépendant utilisant Nazara, il vous suffit de compiler le moteur, et de configurer votre projet pour qu'il aille chercher les includes de Nazara au bon endroit (le dossier include du dépôt), ainsi que les bibliothèques (dans le dossier lib/<compilateur>/<configuration>).  
+Il vous faudra également copier les fichiers .dll se retrouvant dans les dossiers extlibs/lib/common/<configuration> et lib/<compilateur>/<configuration> à côté de l'exécutable de votre projet afin de le rendre autonome.
+
+**Rédaction d'un mini-tutoriel pour configurer le projet en fonction de l'IDE à venir**
+
+# Conclusion
+
+Maintenant que le moteur est compilé et que vous avez sous la main un projet fonctionnel, nous pouvons commencer à apprendre la façon dont on se sert du moteur, je vous recommande d'étudier les démos qui contiennent souvent des commentaires (en français) expliquant ce qui est fait, mais l'étape la plus facile est encore de suivre le tutoriel.
+
+[https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel-01---Hello-World]((FR) Tutoriel 01 - Hello World)
