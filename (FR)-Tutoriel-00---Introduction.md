@@ -56,7 +56,7 @@ Attendez que le téléchargement du code source du moteur se termine, ouvrez l'a
 
 Le moteur utilise [Premake](https://premake.github.io) comme outil de génération d'IDE, cet outil étant à la fois simple et léger tout en étant très puissant il sert également pour d'autres tâches (par exemple la génération de certains includes, ou l'encodage de fichiers dans l'exécutable directement).  
 
-Remarquez que des fichiers .bat sous disponibles aux personnes sous Windows pour générer directement ce qu'ils souhaitent, mais n'ayez pas de crainte si vous êtes sur une autre plateforme, nous verrons ça ensemble. :wink: 
+Remarquez que des fichiers .bat sont disponibles aux personnes sous Windows pour générer directement ce qu'ils souhaitent, mais n'ayez pas de crainte si vous êtes sur une autre plateforme, nous verrons ça ensemble. :wink: 
 
 Je voudrais seulement attirer votre attention sur l'option "OneLibrary" (--united en ligne de commande) qui vous permet de compiler tous les modules de Nazara en une seule bibliothèque dynamique (NazaraEngine.dll) plutôt qu'une par module (NazaraCore.dll, NazaraAudio.dll, etc.), cette différence n'a aucune importante sur le bon fonctionnement de votre application ni sur son développement, c'est plutôt une option "esthétique".
 
