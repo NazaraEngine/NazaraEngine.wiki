@@ -135,6 +135,61 @@ Vous pouvez maintenant lancer les exemples par le biais de Visual Studio (pour �
 
 ## Make (Linux)
 
+Comme vous pouviez vous y attendre, ouvrez un shell !
+
+Avant de procéder à la compilation, il va nous falloir nous assurer que quelques paquets dont dépend le moteur sont bien présents, en voici la liste par module:
+
+__Note: Pour l'instant, seuls la liste Debian est disponible, n'hésitez pas à me contacter si vous voulez que j'ajoute la liste correspondante à un gestionnaire de paquet.
+__
+
+Module Audio (OpenAL et libsndfile):
+```bash
+sudo apt-get install libopenal-dev libsndfile1-dev
+```
+
+Module Utilitaire (XCB, X11 et Freetype):
+```bash
+sudo apt-get install libxcb-cursor-dev libxcb-ewmh-dev libxcb-randr0-dev libxcb-icccm4-dev libxcb-keysyms1-dev libx11-dev libfreetype6-dev
+```
+
+Module de rendu OpenGL:
+```bash
+sudo apt-get install mesa-common-dev libgl1-mesa-dev
+```
+
+Plugin Assimp:
+```bash
+sudo apt-get install libassimp-dev
+```
+
+Une fois les bons paquets installés, dirigez-vous vers le dossier build de Nazara (dans la console)
+```bash
+cd NazaraEngine/build
+```
+
+Nous allons maintenant utiliser l'exécutable premake5-linux(32|64) pour générer un Makefile, en lui demandant en plus de cela de nous générer les exemples en même temps.
+
+__Note: Comme Nazara utilise une version en développement de Premake, veillez bien à utiliser les binaires exécutables précompilés du dossier au lieu du paquet premake4.
+__
+
+```bash
+./premake5-linux64 --with-examples gmake
+```
+
+__Note: Par défaut, GCC est utilisé pour la génération, vous pouvez spécifier l'utilisation de clang en rajoutant l'option "--cc=clang" avant "gmake".
+__
+
+Une fois la commande exécutée, un nouveau dossier gmake est apparu, contenant tout ce dont nous avions besoin, il ne nous reste plus qu'à nous rendre dedans et compiler.
+
+```bash
+cd gmake
+make -j4
+```
+
+La compilation devrait alors commencer, en compilant les fichiers quatre à quatre (-j4), si tout se passe bien elle devrait se terminer sans encombre.
+
+Les exemples compilés sont situés dans le dossier NazaraEngine/examples/bin.
+
 **En rédaction**
 
  ___
