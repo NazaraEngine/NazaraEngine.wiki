@@ -190,7 +190,7 @@ La compilation devrait alors commencer, en compilant les fichiers quatre à quat
 
 Les exemples compilés sont situés dans le dossier NazaraEngine/examples/bin.
 
-**En rédaction**
+Attention à une chose, les bibliothèques dynamiques utilisées par le moteur sont situées dans le dossier NazaraEngine/extlib/gmake/x(86|64)/ et NazaraEngine/lib/gmake/x(86|64), il vous faudra sans doute les copier au bon endroit (au choix dans votre dossier /usr/lib ou dans le dossier des exemples).
 
  ___
 
