@@ -6,10 +6,10 @@ Cette page regroupe un ensemble de [snippets](https://fr.wikipedia.org/wiki/Snip
 
 ```c++
 	Nz::MaterialRef mat = Nz::Material::New();
-	mat->Enable(Nz::RendererParameter_Blend, true);
+	mat->EnableBlending(true);
 	mat->SetDstBlend(Nz::BlendFunc_InvSrcAlpha);
 	mat->SetSrcBlend(Nz::BlendFunc_SrcAlpha);
-	mat->Enable(Nz::RendererParameter_DepthWrite, false); // Pas obligatoire mais conseillé
+	mat->EnableDepthWrite(false); // Pas obligatoire mais conseillé
 ```
 
 Ce paramétrage permet d'activer le Blending (mélange de couleurs), ce mélange est géré par les paramètres SrcBlend et DstBlend du matériau qui contrôlent la "Blend Equation".
