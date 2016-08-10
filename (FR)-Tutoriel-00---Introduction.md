@@ -169,11 +169,11 @@ cd NazaraEngine/build
 
 Nous allons maintenant utiliser l'exécutable premake5-linux(32|64) pour générer un Makefile, en lui demandant en plus de cela de nous générer les exemples en même temps.
 
-__Note: Comme Nazara utilise une version en développement de Premake, veillez bien à utiliser les binaires exécutables précompilés du dossier au lieu du paquet premake4.
+__Note: Comme Nazara utilise une version avancée de développement de Premake, veillez bien à utiliser les binaires exécutables précompilés du dossier au lieu du paquet premake4.
 __
 
 ```bash
-./premake5-linux64 --with-examples gmake
+./premake5-linux64 gmake
 ```
 
 __Note: Par défaut, GCC est utilisé pour la génération, vous pouvez spécifier l'utilisation de clang en rajoutant l'option "--cc=clang" avant "gmake".
@@ -183,7 +183,8 @@ Une fois la commande exécutée, un nouveau dossier gmake est apparu, contenant 
 
 ```bash
 cd gmake
-make -j4
+make -f NazaraExtlibs.make -j4
+make -f NazaraEngine.make -j4
 ```
 
 La compilation devrait alors commencer, en compilant les fichiers quatre à quatre (-j4), si tout se passe bien elle devrait se terminer sans encombre.
