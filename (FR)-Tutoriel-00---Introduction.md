@@ -56,11 +56,16 @@ Attendez que le téléchargement du code source du moteur se termine, ouvrez l'a
 
 Le moteur utilise [Premake](https://premake.github.io) comme outil de génération d'IDE, cet outil étant à la fois simple et léger tout en étant très puissant il sert également pour d'autres tâches (par exemple la génération de certains includes, ou l'encodage de fichiers dans l'exécutable directement).  
 
-Remarquez que des fichiers .bat sont disponibles aux personnes sous Windows pour générer directement ce qu'ils souhaitent, mais n'ayez pas de crainte si vous êtes sur une autre plateforme, nous verrons ça ensemble. :wink: 
+Remarquez que des fichiers .bat sont disponibles aux personnes sous Windows pour générer directement les projets selon leur IDE préféré, mais n'ayez pas de crainte si vous êtes sur une autre plateforme, nous verrons ça ensemble. :wink: 
 
-Je voudrais seulement attirer votre attention sur l'option "OneLibrary" (--united en ligne de commande) qui vous permet de compiler tous les modules de Nazara en une seule bibliothèque dynamique (NazaraEngine.dll) plutôt qu'une par module (NazaraCore.dll, NazaraAudio.dll, etc.), cette différence n'a aucune importante sur le bon fonctionnement de votre application ni sur son développement, c'est plutôt une option "esthétique".
+Avant de générer votre projet, je voudrais attirer votre attention sur le fichier *config.lua*, utilisé pour paramétrer le générateur de projet, il possède plusieurs options qui peuvent vous être utiles, comme par exemple:
 
-__Note: Cette option n'est pas recommandée sur les systèmes d'exploitations disposant d'un gestionnaire de paquet (Debian, etc.)__
+* La compilation des modules utiles à un serveur uniquement.
+* Retirer les exemples/bibliothèques externes du générateur.
+* Unifier les modules en une seule bibliothèque dynamique
+* Copier les bibliothèques générées vers des dossiers de votre choix
+
+Les options par défaut conviennent à la plupart des personnes, mais n'hésitez pas à les modifier si vous le souhaitez.
 
 La suite dépend de votre IDE ainsi que de votre plateforme.
 
@@ -74,9 +79,9 @@ Je vais partir du principe que vous utilisez Windows pour celui-ci :smile:
 
 Visual Studio 2015 est l'outil majoritairement utilisé pour le développement du moteur, il est donc à peu près certain que vous ne risquez rien en utilisant cet IDE gratuit (version Community) et très complet.  
 
-Double-cliquez sur le fichier "Build_VS2015" ou "Build_VS2015_OneLibrary", selon ce que vous préférez.
+Vous pouvez double-cliquez sur le fichier "Build_VS2015" afin de lancer la génération des fichiers de Visual Studio 2015.
 
-_Note: Il se peut que Windows vous demande par sécurité si vous voulez vraiment exécuter le fichier de commande, pas d'inquiétude, seul le dossier dans lequel se trouve Nazara sera affecté par Premake et aucune opération dangereuse n'est effectuée._  
+_Note: Il se peut que Windows vous demande par sécurité si vous voulez vraiment exécuter le fichier de commande, pas d'inquiétude, seul le dossier dans lequel se trouve Nazara sera affecté par Premake et aucune opération dangereuse n'est effectuée._
 ![](https://i.snag.gy/YkBJHT.jpg)
 
 Une console s'ouvre alors brièvement sous vos yeux et se ferme aussitôt, à la fin un dossier "vs2015" doit avoir fait son apparition (rafraichissez si ce n'est pas le cas).
@@ -139,8 +144,7 @@ Comme vous pouviez vous y attendre, ouvrez un shell !
 
 Avant de procéder à la compilation, il va nous falloir nous assurer que quelques paquets dont dépend le moteur sont bien présents, en voici la liste par module:
 
-__Note: Pour l'instant, seuls la liste Debian est disponible, n'hésitez pas à me contacter si vous voulez que j'ajoute la liste correspondante à un gestionnaire de paquet.
-__
+_Note: Pour l'instant, seuls la liste Debian est disponible, n'hésitez pas à me contacter si vous voulez que j'ajoute la liste correspondante à un gestionnaire de paquet._
 
 Module Audio (OpenAL et libsndfile):
 ```bash
@@ -169,15 +173,13 @@ cd NazaraEngine/build
 
 Nous allons maintenant utiliser l'exécutable premake5-linux(32|64) pour générer un Makefile, en lui demandant en plus de cela de nous générer les exemples en même temps.
 
-__Note: Comme Nazara utilise une version avancée de développement de Premake, veillez bien à utiliser les binaires exécutables précompilés du dossier au lieu du paquet premake4.
-__
+_Note: Comme Nazara utilise une version avancée de développement de Premake, veillez bien à utiliser les binaires exécutables précompilés du dossier au lieu du paquet premake4._
 
 ```bash
 ./premake5-linux64 gmake
 ```
 
-__Note: Par défaut, GCC est utilisé pour la génération, vous pouvez spécifier l'utilisation de clang en rajoutant l'option "--cc=clang" avant "gmake".
-__
+_Note: Par défaut, GCC est utilisé pour la génération, vous pouvez spécifier l'utilisation de clang en rajoutant l'option "--cc=clang" avant "gmake"._
 
 Une fois la commande exécutée, un nouveau dossier gmake est apparu, contenant tout ce dont nous avions besoin, il ne nous reste plus qu'à nous rendre dedans et compiler.
 
@@ -187,9 +189,13 @@ make -f NazaraExtlibs.make -j4
 make -f NazaraEngine.make -j4
 ```
 
+_Note: Par défaut, le moteur est compilé en debug avec l'architecture (32/64 bits) de votre système, vous pouvez sélectionner la configuration en la précisant lors du make, je vous invite à essayer de faire un `make -f NazaraEngine.make help`._
+
 La compilation devrait alors commencer, en compilant les fichiers quatre à quatre (-j4), si tout se passe bien elle devrait se terminer sans encombre.
 
 Les exemples compilés sont situés dans le dossier NazaraEngine/examples/bin.
+
+
 
 Attention à une chose, les bibliothèques dynamiques utilisées par le moteur sont situées dans le dossier NazaraEngine/extlib/gmake/x(86|64)/ et NazaraEngine/lib/gmake/x(86|64), il vous faudra sans doute les copier au bon endroit (au choix dans votre dossier /usr/lib ou dans le dossier des exemples).
 
