@@ -166,7 +166,7 @@ La syntaxe pour ajouter un composant est celle-ci:
 viewEntity->AddComponent<Ndk::NodeComponent>();
 ```
 
-La fonction renvoie une référence vers le composant nouvellement créé, nous ne l'utiliserons pas ici car nous n'avons rien à configurer au niveau de la position de l'espace de notre caméra dans cet exemple, veuillez cependant prendre note que cette référence n'est pas faite pour être conservée car elle peut être invalidée à l'ajout d'un autre composant.  
+La fonction renvoie une référence vers le composant nouvellement créé, nous ne l'utiliserons pas ici car nous n'avons rien à configurer au niveau de la position de l'espace de notre caméra dans cet exemple, veuillez cependant prendre note que cette référence n'est pas faite pour être conservée car elle peut être invalidée dès la prochaine mise à jour du monde (pour des raisons techniques, les composants peuvent être amenés à se déplacer en mémoire).  
 Si vous désirez garder une référence persistante vers un composant, utilisez la classe `Ndk::NodeComponentHandle` (nom du composant suffixé de "Handle").
 
 Le deuxième et dernier composant que nous ajouterons à cette entité est liée à la fonction que nous souhaitons lui donner, un `CameraComponent`.  
