@@ -76,25 +76,13 @@ Nous allons donc simplement rajouter ce bout de code à notre programme, après 
 ```c++
         while (application.Run())
         {
-            Nz::WindowEvent event;
-            while (mainWindow.PollEvent(&event))
-            {
-                if (event.type == Nz::WindowEventType_Quit)
-                    application.Quit();
-            }
-
             mainWindow.Display();
         }
 ```
 
-Nous voyons donc notre boucle `while` itérant sur la méthode `Ndk::Application::Run`, cette fonction renvoie `true` tant que l'application est ouverte.
+Nous voyons donc notre boucle `while` itérant sur la méthode `Ndk::Application::Run`, cette fonction renvoie `true` tant que l'application est ouverte et fait beaucoup de choses pour nous simplifier la vie (par exemple mettre à jour les mondes et traiter les événements de la fenêtre).
 
-Le corps de notre boucle est alors dédié à la gestion d'événements, nous déclarons un objet `Nz::WindowEvent` qui sera rempli par la méthode `PollEvent` de notre fenêtre, cette dernière allant remplir des informations concernant un événement de la fenêtre l'objet en question (les événements sont envoyés par le système d'exploitation et représentent des mouvements de la souris, des pressions sur le clavier ou encore des événements liés à la fenêtre elle-même).  
-Comme `PollEvent` renvoie `true` si un événement a été reçu et copié dans l'objet passé en paramètre, il nous faut lui aussi l'inscrire dans une boucle.  
- 
-Le corps de cette boucle étant simple à identifier (nous fermons l'application en cas d'événement `Nz::WindowEventType_Quit`, ce qui correspond à un clic sur le bouton de fermeture de la fenêtre), il ne sert à rien de rester dessus.
-
-Ne vous préoccupez pas de la dernière ligne, elle sert à signaler que le rendu est prêt et que nous pouvons échanger les surfaces de rendu (double-buffering), ce n'est pas important.
+Le contenu de notre boucle est donc constitué d'une seule ligne, servant à signaler à la fenêtre que nous avons terminé d'afficher notre image (c'est à ce moment-là par exemple que le double-buffering est effectué, ce n'est pas grave si ça ne vous dit rien).
 
 Si nous exécutons notre application, nous avons désormais une fenêtre restant ouverte suffisamment longtemps pour pouvoir la fermer, ce qui est déjà un grand pas en soi !
 
@@ -112,13 +100,6 @@ Si nous exécutons notre application, nous avons désormais une fenêtre restant
 
         while (application.Run())
         {
-            Nz::WindowEvent event;
-            while (mainWindow.PollEvent(&event))
-            {
-                if (event.type == Nz::WindowEventType_Quit)
-                    application.Quit();
-            }
-
             mainWindow.Display();
         }
 
@@ -213,13 +194,6 @@ int main()
 
     while (application.Run())
     {
-        Nz::WindowEvent event;
-        while (mainWindow.PollEvent(&event))
-        {
-            if (event.type == Nz::WindowEventType_Quit)
-                application.Quit();
-        }
-
         mainWindow.Display();
     }
 
@@ -315,13 +289,6 @@ int main()
 
     while (application.Run())
     {
-        Nz::WindowEvent event;
-        while (mainWindow.PollEvent(&event))
-        {
-            if (event.type == Nz::WindowEventType_Quit)
-                application.Quit();
-        }
-
         mainWindow.Display();
     }
 
@@ -388,13 +355,6 @@ int main()
 
     while (application.Run())
     {
-        Nz::WindowEvent event;
-        while (mainWindow.PollEvent(&event))
-        {
-            if (event.type == Nz::WindowEventType_Quit)
-                application.Quit();
-        }
-
         mainWindow.Display();
     }
 
