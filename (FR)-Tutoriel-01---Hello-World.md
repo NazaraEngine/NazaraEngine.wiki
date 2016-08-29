@@ -368,7 +368,7 @@ int main()
 
 Notre fond noir étant un peu triste, voici une ligne vous permettant de changer sa couleur:
 ```c++
-    world.GetSystem<Ndk::RenderSystem>().SetDefaultBackground(Nz::ColorBackground::New(Nz::Color(192, 100, 100)));
+    world.GetSystem<Ndk::RenderSystem>().SetDefaultBackground(Nz::ColorBackground::New(Nz::Color(117, 122, 214)));
 ```
 
 Je vous invite à expérimenter comme bon vous semble !
