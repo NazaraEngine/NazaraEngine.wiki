@@ -88,7 +88,7 @@ GraphicsComp.Attach(spr);
 ```
 
 ## La transparence
-Si vous compilez et lancez votre programme, l'image devrait apparaître. Toutefois, la transparence n'est pas gérée  : si votre image avait un canal **aplha**, ce dernier risque de tourner au noir. Pour activer la transparence, faites comme suit : 
+Si vous compilez et lancez votre programme, l'image devrait apparaître. Toutefois, la transparence n'est pas gérée  : si votre image a un canal **aplha**, ce dernier risque de tourner au noir. Pour activer la transparence, faites comme suit : 
 
 * Retournez au niveau de la création du **material**. C'est en effet sur ce dernier qu'il faut agir.
 * **Après** le chargement de l'image (via `loadFromFile()`), rajoutez ces lignes : 
