@@ -18,7 +18,7 @@ La désactivation de l'écriture dans le depth buffer n'est pas obligatoire mais
 
 # Kit de développement (SDK)
 
-### Créer un monde deux-dimensionnel
+### Créer un monde bidimensionnel
 
 Nazara est un moteur agnostique par rapport à la 2D/3D, il considère que tout est 3D et affiche tout selon des calculs tridimensionnels.
 
