@@ -114,4 +114,5 @@ Avec un fond cyan, pour voir la transparence en action :
 
 Merci à tous d'avoir suivi ce tutoriel, merci à _**lynix**_ en particulier de m'avoir appris à utiliser Nazara, de m'avoir conseillé et d'avoir accepté que je rédige ce tuto !
 Bonne continuation ! :)
+
 Jérémy BOURDILLAT, alias _jejeleterrible_
