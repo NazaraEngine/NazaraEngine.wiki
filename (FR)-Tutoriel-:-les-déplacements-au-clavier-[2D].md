@@ -89,4 +89,140 @@ Pour vérifier si l'on appui, disons, sur la touche `Flèche Droite` du clavier,
 `SI` Appuie sur la touche `Droite`   
 Bouger _sprite_ de (vitesse * _deltaTime_ ; 0)   
    
-Le _deltaTime_ est la différence de temps entre l'image (la _frame_) précédente et l'actuelle. Cette valeur est souvent (et il vaut mieux!) en dessous de zéro car, vous vous en doutez, l'affichage des images est très rapide (30 FPS _frame per second_ correspond à 30 images en 1 seconde). Ainsi, cela permet de réguler la vitesse des déplacements : si le PC est puissant et que vous ne multipliez pas par le _DT_ votre sprite bougera à la vitesse de la lumière !
+Le _deltaTime_ est la différence de temps entre l'image (la _frame_) précédente et l'actuelle. Cette valeur est souvent (et il vaut mieux!) en dessous de zéro car, vous vous en doutez, l'affichage des images est très rapide (30 FPS _frame per second_ correspond à 30 images en 1 seconde). Ainsi, cela permet de réguler la vitesse des déplacements : si le PC est puissant et que vous ne multipliez pas par le _DT_ votre sprite bougera à la vitesse de la lumière !   
+   
+La fonction permettant de tester si une touche est appuyée s'appelle `Nz::Keyboard::isKeyPressed()`. Elle prend en paramètre le _keycode_ de la touche, accesible via une _enum_.   
+Ainsi, pour notre touche `Droite` il faut faire :   
+``` cpp
+Nz::Keyboard::isKeyPressed(Nz::Keyboard::Right);
+```
+La fonction renvoie un **booléen** indiquant si la touche est pressée.
+   
+## Récupérer le NodeComponent
+Pour pouvoir modifier la position de notre sprite, il nous faut accéder au _NodeComponent_ de l'entité. En effet, la référence créé au début du code source n'est destinée qu'à un usage unique, la réutiliser causerait des erreurs ou des problèmes de fonctionnement.   
+Pour accéder à ce composant, il suffit d'utiliser la fonction `GetComponent` de l'entité.  
+   
+``` cpp
+Ndk::NodeComponent &comp = sprEntity->GetComponent<Ndk::NodeComponent>();
+```
+Nous créons donc une référence sur un _NodeComponent_ via cette fonction en passant le type du composant souhaité dans la **template**. Placez tout ceci dans la boucle, après le _Display_ de préférence.
+
+## Bouger notre sprite
+Placez la condition (`if(Nz::Keyboard::isKeyPressed(Nz::Keyboard::Right)){}`) juste après la création de la référence.   
+Nous allons maintenant voir comment déplacer le sprite (via son _NodeComponent_) :  
+
+Cela se fait à l'aide de la fonction `Move`, qui prend en paramètre un _float_ pour l'axe **x** et un autre pour l'axe **y** (ainsi qu'un troisième pour l'axe **z** en 3d, que nous n'utiliserons pas).
+``` cpp
+comp.Move(100.f * application.GetUpdateTime(), 0.f);
+```
+N'hésitez pas à modifier la vitesse, voir à créé une **variable** dédiée pour économiser du temps et des caractères !
+
+Nous déplaçons donc notre sprite sur la droite, en ajoutant à sa valeur **x** la vitesse. N'oubliez pas que l'axe **x** va de gauche à droite et l'axe **y** de haut en bas !
+```
+---------------------> x
+|
+|
+|
+|
+|
+\/ 
+y
+```
+Copiez-collez cette condition 3 fois, pour faire les touches gauche, haut et bas.
+Modifiez les arguments de la fonction `Move` pour faire correspondre les directions.
+
+``` cpp
+if (Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Left)) {
+			comp.Move(-100.f * application.GetUpdateTime(), 0.f);
+		}
+		if (Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Up)) {
+			comp.Move(0.f, -100.f * application.GetUpdateTime());
+		}
+		if (Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Down)) {
+			comp.Move(0.f, 100.f * application.GetUpdateTime());
+		}
+```
+
+## Conclusion
+Et voilà, votre sprite peut maintenant se mouvoir grâce au clavier ! N'hésitez pas à adapter le code selon vos besoins. Toutefois, il existe une autre méthode pour gérer les évènements, cette fois hors de la boucle, permettant d'éviter la répétition à chaque tour (appuie unique sur une touche, etc). Mais nous verrons cela dans un autre tutoriel !
+
+## Code final
+```cpp
+#include <Nazara/Graphics.hpp>
+#include <Nazara/Renderer.hpp>
+#include <Nazara/Utility.hpp>
+#include <NDK/Application.hpp>
+#include <NDK/Components.hpp>
+#include <NDK/Systems.hpp>
+#include <NDK/World.hpp>
+#include <iostream>
+
+int main()
+{
+	Ndk::Application application;
+
+	Nz::RenderWindow& mainWindow = application.AddWindow<Nz::RenderWindow>();
+	mainWindow.Create(Nz::VideoMode(800, 600, 32), "Test");
+
+	Ndk::World& world = application.AddWorld();
+	world.GetSystem<Ndk::RenderSystem>().SetGlobalUp(Nz::Vector3f::Down());
+
+
+	Ndk::EntityHandle viewEntity = world.CreateEntity();
+	viewEntity->AddComponent<Ndk::NodeComponent>();
+
+	Ndk::CameraComponent& viewer = viewEntity->AddComponent<Ndk::CameraComponent>();
+	viewer.SetTarget(&mainWindow);
+	viewer.SetProjectionType(Nz::ProjectionType_Orthogonal);
+
+	/*Crée le material du sprite*/
+	Nz::MaterialRef mat = Nz::Material::New();
+	mat->LoadFromFile("test.png");
+
+	/*Applique la transparence*/
+	mat->EnableBlending(true);
+	mat->SetDstBlend(Nz::BlendFunc_InvSrcAlpha);
+	mat->SetSrcBlend(Nz::BlendFunc_SrcAlpha);
+	mat->EnableDepthWrite(false);
+
+	/*Crée le sprite et l'ajoute au monde*/
+	Nz::SpriteRef spr = Nz::Sprite::New(mat);
+
+	Ndk::EntityHandle sprEntity = world.CreateEntity();
+
+	Ndk::NodeComponent &nodeComp = sprEntity->AddComponent<Ndk::NodeComponent>();
+	Ndk::GraphicsComponent &GraphicsComp = sprEntity->AddComponent<Ndk::GraphicsComponent>();
+	GraphicsComp.Attach(spr);
+
+	while (application.Run())
+	{
+		mainWindow.Display();
+
+		///////////////////////////////////////////////////////////////////////////////
+
+		Ndk::NodeComponent &comp = sprEntity->GetComponent<Ndk::NodeComponent>();
+
+		if (Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Right)) {
+			comp.Move(100.f * application.GetUpdateTime(), 0.f);
+		}
+		if (Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Left)) {
+			comp.Move(-100.f * application.GetUpdateTime(), 0.f);
+		}
+		if (Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Up)) {
+			comp.Move(0.f, -100.f * application.GetUpdateTime());
+		}
+		if (Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Down)) {
+			comp.Move(0.f, 100.f * application.GetUpdateTime());
+		}
+
+		///////////////////////////////////////////////////////////////////////////////
+
+	}
+
+	return EXIT_SUCCESS;
+}
+```
+
+Merci à vous d'avoir lu ce tutoriel, j'espère qu'il vous a été utile ;) ! Bonne chance pour vos projet !
+
+Jérémy BOURDILLAT, alias _jejeleterrible_
