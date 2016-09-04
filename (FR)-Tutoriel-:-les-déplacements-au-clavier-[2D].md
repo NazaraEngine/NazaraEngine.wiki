@@ -83,7 +83,7 @@ On pourrait traduire cela par :
    
 Vous l'aurez compris, c'est ici qu'il faudra écrire la plupart des interactions qui pourront avoir lieu entre le joueur et le programme, du moins pour ce qui touche aux déplacements du personnage.
 
-Contrairement à SFML ou SDL, Nazara n'utilise plus de boucle d’événement. Ou plutôt, l'utiliser est possible mais déconseillé car peu maintenable et il est plutôt recommandé de passer par les EventHandler (Tutoriel [ici](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Utiliser-l'event-handler)).  
+Contrairement à la SFML ou la SDL, Nazara n'utilise plus de boucle d’événement. Ou plutôt, l'utiliser est possible mais déconseillé car peu maintenable et il est plutôt recommandé de passer par les EventHandler (Tutoriel [ici](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Utiliser-l'event-handler)).  
 Néanmoins, si vous voulez vraiment utiliser une boucle d’événement, vous devriez l'activer avec une ligne:
 ```cpp
 mainWindow.EnableEventPolling(true);
