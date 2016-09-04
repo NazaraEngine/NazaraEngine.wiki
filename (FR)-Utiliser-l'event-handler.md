@@ -1,6 +1,6 @@
 ### Pré-requis
 
-- Une assez récente version de Nazara  
+- Une version suffisamment récente de Nazara  
 - De bonnes bases avec (il est préférable de consulter les autres tutoriels avant celui ci)
 
 ### C'est parti !
