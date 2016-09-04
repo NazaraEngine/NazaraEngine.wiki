@@ -132,15 +132,15 @@ Copiez-collez cette condition 3 fois, pour faire les touches gauche, haut et bas
 Modifiez les arguments de la fonction `Move` pour faire correspondre les directions.
 
 ``` cpp
-                if (Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Left)) {
-			comp.Move(-100.f * application.GetUpdateTime(), 0.f);
-		}
-		if (Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Up)) {
-			comp.Move(0.f, -100.f * application.GetUpdateTime());
-		}
-		if (Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Down)) {
-			comp.Move(0.f, 100.f * application.GetUpdateTime());
-		}
+if (Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Left)) {
+	comp.Move(-100.f * application.GetUpdateTime(), 0.f);
+}
+if (Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Up)) {
+	comp.Move(0.f, -100.f * application.GetUpdateTime());
+}
+if (Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Down)) {
+	comp.Move(0.f, 100.f * application.GetUpdateTime());
+}
 ```
 
 ## Conclusion
