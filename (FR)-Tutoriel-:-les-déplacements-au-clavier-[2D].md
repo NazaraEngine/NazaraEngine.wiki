@@ -83,12 +83,6 @@ On pourrait traduire cela par :
    
 Vous l'aurez compris, c'est ici qu'il faudra écrire la plupart des interactions qui pourront avoir lieu entre le joueur et le programme, du moins pour ce qui touche aux déplacements du personnage.
 
-Contrairement à la SFML ou la SDL, Nazara n'utilise plus de boucle d’événement. Ou plutôt, l'utiliser est possible mais déconseillé car peu maintenable et il est plutôt recommandé de passer par les EventHandler (Tutoriel [ici](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Utiliser-l'event-handler)).  
-Néanmoins, si vous voulez vraiment utiliser une boucle d’événement, vous devriez l'activer avec une ligne:
-```cpp
-mainWindow.EnableEventPolling(true);
-```
-
 ## Détecter l'appui sur une touche du clavier
 Pour vérifier si l'on appui, disons, sur la touche `Flèche Droite` du clavier, l'algorithme ressemblera à ça :   
    
@@ -150,7 +144,14 @@ if (Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Down)) {
 ```
 
 ## Conclusion
-Et voilà, votre sprite peut maintenant se mouvoir grâce au clavier ! N'hésitez pas à adapter le code selon vos besoins. Toutefois, il existe une autre méthode pour gérer les évènements, cette fois hors de la boucle, permettant d'éviter la répétition à chaque tour (appuie unique sur une touche, etc). Mais nous verrons cela dans un autre tutoriel !
+Et voilà, votre sprite peut maintenant se mouvoir grâce au clavier ! N'hésitez pas à adapter le code selon vos besoins.
+Contrairement à la SFML ou la SDL, Nazara n'utilise plus de boucle d’événement. Ou plutôt, l'utiliser est possible mais déconseillé car peu maintenable et il est plutôt recommandé de passer par les EventHandler (Tutoriel [ici](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Utiliser-l'event-handler)).  
+Cette boucle a pour but de gérer des _event_s, indépendante donc du nombre de FPS et plutôt destinée à la gestion d'une **interface graphique**.
+Néanmoins, si vous voulez vraiment utiliser une boucle d’événement, vous devriez l'activer avec une ligne:
+```cpp
+mainWindow.EnableEventPolling(true);
+```
+
 
 ## Code final
 ```cpp
