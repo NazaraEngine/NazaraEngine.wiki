@@ -67,14 +67,14 @@ int main()
 ```
 Le code que nous écrirons se placera entre les 2 grandes lignes de commentaire, là où il y a écrit "_futur code ici_".
 
-## La boucle d'évènements
-La _**boucle évènementielle**_ ou _**boucle principale**_ permet de maintenir l'application ouverte jusqu'à la condition de sortie de la boucle (en interface graphique, c'est souvent la fermeture de la fenêtre principale).
+## La boucle de jeu
+La _**boucle de jeu**_ ou _**boucle principale**_ permet de maintenir l'application ouverte jusqu'à la condition de sortie de la boucle (en interface graphique, c'est souvent la fermeture de la fenêtre principale).
 Le code de cette "_loop_", comme disent les anglophones, est celui-ci (du moins pour Nazara) : 
 ``` cpp
 while (application.Run())
-	{
-		mainWindow.Display();
-	}
+{
+	mainWindow.Display();
+}
 ```
 On pourrait traduire cela par :  
    
@@ -82,6 +82,12 @@ On pourrait traduire cela par :
 `AFFICHE` (_Display_) la fenêtre principale (_mainWindow_)  
    
 Vous l'aurez compris, c'est ici qu'il faudra écrire la plupart des interactions qui pourront avoir lieu entre le joueur et le programme, du moins pour ce qui touche aux déplacements du personnage.
+
+Contrairement à SFML ou SDL, Nazara n'utilise plus de boucle d’événement. Ou plutôt, l'utiliser est possible mais déconseillé car peu maintenable et il est plutôt recommandé de passer par les EventHandler.
+Néanmoins, si vous voulez vraiment utiliser une boucle d’événement, vous devriez l'activer avec une ligne:
+```cpp
+mainWindow.EnableEventPolling(true);
+```
 
 ## Détecter l'appui sur une touche du clavier
 Pour vérifier si l'on appui, disons, sur la touche `Flèche Droite` du clavier, l'algorithme ressemblera à ça :   
