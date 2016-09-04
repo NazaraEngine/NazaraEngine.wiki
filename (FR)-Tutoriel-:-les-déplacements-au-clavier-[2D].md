@@ -89,7 +89,7 @@ Pour vérifier si l'on appui, disons, sur la touche `Flèche Droite` du clavier,
 `SI` Appuie sur la touche `Droite`   
 Bouger _sprite_ de (vitesse * _deltaTime_ ; 0)   
    
-Le _deltaTime_ est la différence de temps entre l'image (la _frame_) précédente et l'actuelle. Cette valeur est souvent (et il vaut mieux!) en dessous de zéro car, vous vous en doutez, l'affichage des images est très rapide (30 FPS _frame per second_ correspond à 30 images en 1 seconde). Ainsi, cela permet de réguler la vitesse des déplacements : si le PC est puissant et que vous ne multipliez pas par le _DT_ votre sprite bougera à la vitesse de la lumière !   
+Le _deltaTime_ est la différence de temps entre l'image (la _frame_) précédente et l'actuelle. Cette valeur est souvent (et il vaut mieux!) en dessous de 1 car, vous vous en doutez, l'affichage des images est très rapide (30 FPS _frame per second_ correspond à 30 images en 1 seconde). Ainsi, cela permet de réguler la vitesse des déplacements : si le PC est puissant et que vous ne multipliez pas par le _DT_ votre sprite bougera à la vitesse de la lumière !   
    
 La fonction permettant de tester si une touche est appuyée s'appelle `Nz::Keyboard::isKeyPressed()`. Elle prend en paramètre le _keycode_ de la touche, accesible via une _enum_.   
 Ainsi, pour notre touche `Droite` il faut faire :   
