@@ -232,4 +232,4 @@ int main()
 
 Merci à vous d'avoir lu ce tutoriel, j'espère qu'il vous a été utile ;) ! Bonne chance pour vos projet !
 
-Jérémy BOURDILLAT, alias _jejeleterrible_
+Jérémy BOURDILLAT, alias _jejeleterrible_ et _ilearn_
