@@ -30,3 +30,5 @@ Vous pouvez aussi le connecter à une fonction d'une classe:
 ```cpp
 windowKeyPressEvent.Connect(eventHandler.OnKeyPressed, votreObjet, &ClasseDeLObjet::Fonction, const Nz::WindowEvent::KeyEvent& event);
 ```
+
+- Fait par [S6066](https://github.com/S6066)
