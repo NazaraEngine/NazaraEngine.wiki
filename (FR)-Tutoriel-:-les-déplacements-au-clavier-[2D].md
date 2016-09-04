@@ -99,7 +99,7 @@ Nz::Keyboard::isKeyPressed(Nz::Keyboard::Right);
 La fonction renvoie un **booléen** indiquant si la touche est pressée.
    
 ## Récupérer le NodeComponent
-Pour pouvoir modifier la position de notre sprite, il nous faut accéder au _NodeComponent_ de l'entité. En effet, la référence créé au début du code source n'est destinée qu'à un usage unique, la réutiliser causerait des erreurs ou des problèmes de fonctionnement.   
+Pour pouvoir modifier la position de notre sprite, il nous faut accéder au _NodeComponent_ de l'entité. En effet, la référence créée au début du code source n'est destinée qu'à un usage unique, la réutiliser causerait des erreurs ou des problèmes de fonctionnement.   
 Pour accéder à ce composant, il suffit d'utiliser la fonction `GetComponent` de l'entité.  
    
 ``` cpp
