@@ -5,7 +5,7 @@
 
 ### C'est parti !
 Pour utiliser l'event handler de notre Nz::RenderWindow, il faut d'abord le récupérer...  
-`auto& eventHandler = m_window.GetEventHandler();`  
+`auto& eventHandler = window.GetEventHandler();`  
 Ensuite, pour le connecter, c'est très simple !  
 ```cpp
 eventHandler.OnKeyPressed.Connect([] (const Nz::EventHandler*, const Nz::WindowEvent::KeyEvent& e)
