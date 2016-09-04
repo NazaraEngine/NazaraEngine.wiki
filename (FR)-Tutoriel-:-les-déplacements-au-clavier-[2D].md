@@ -147,7 +147,7 @@ if (Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Down)) {
 Et voilà, votre sprite peut maintenant se mouvoir grâce au clavier ! N'hésitez pas à adapter le code selon vos besoins.
 Contrairement à la SFML ou la SDL, Nazara n'utilise plus de boucle d’événement. Ou plutôt, l'utiliser est possible mais déconseillé car peu maintenable et il est plutôt recommandé de passer par les EventHandler (Tutoriel [ici](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Utiliser-l'event-handler)).  
 Cette boucle a pour but de gérer des _events_, indépendante donc du nombre de FPS et plutôt destinée à la gestion d'une **interface graphique**.
-Néanmoins, si vous voulez vraiment utiliser une boucle d’événement, vous devriez l'activer avec une ligne:
+Néanmoins, si vous voulez vraiment utiliser une boucle d’événement, vous devrez l'activer avec cette ligne:
 ```cpp
 mainWindow.EnableEventPolling(true);
 ```
