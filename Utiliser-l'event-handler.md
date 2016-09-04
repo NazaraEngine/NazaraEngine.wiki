@@ -1,0 +1,32 @@
+### Pré-requis
+
+- Une assez récente version de Nazara  
+- De bonnes bases avec (il est préférable de consulter les autres tutoriels avant celui ci)
+
+### C'est parti !
+Pour utiliser l'event handler de notre Nz::RenderWindow, il faut d'abord le récupérer...  
+`auto& eventHandler = m_window.GetEventHandler();`  
+Ensuite, pour le connecter, c'est très simple !  
+```cpp
+eventHandler.OnKeyPressed.Connect([] (const Nz::EventHandler*, const Nz::WindowEvent::KeyEvent& e)
+{
+    // Code à exécuter ici
+});
+```  
+Cependant, avec ce code, on n'utilise pas de connexion guard, ce qui veut dire que la connexion ne sera pas détruite si l'un des deux objets est détruit !  
+Nous allons donc le déclarer avec la macro NazaraSlot  
+`NazaraSlot(Classe, Signal, NomDuSlot);`  
+Donc, comme ça:  
+`NazaraSlot(Nz::EventHandler, OnKeyPressed, windowKeyPressEvent);`  
+Il ne reste plus qu'à le connecter !  
+```cpp
+windowKeyPressEvent.Connect(eventHandler.OnKeyPressed,
+[] (const Nz::EventHandler*, const Nz::WindowEvent::KeyEvent& event)
+{
+    // Votre code
+});
+```  
+Vous pouvez aussi le connecter à une fonction d'une classe:  
+```cpp
+windowKeyPressEvent.Connect(eventHandler.OnKeyPressed, votreObjet, &ClasseDeLObjet::Fonction, const Nz::WindowEvent::KeyEvent& event);
+```
