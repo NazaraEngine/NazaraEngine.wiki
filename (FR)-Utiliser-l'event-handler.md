@@ -13,11 +13,16 @@ eventHandler.OnKeyPressed.Connect([] (const Nz::EventHandler*, const Nz::WindowE
     // Code à exécuter ici
 });
 ```  
-Cependant, avec ce code, on n'utilise pas de connexion guard, ce qui veut dire que la connexion ne sera pas détruite si l'un des deux objets est détruit !  
+Cependant, avec ce code, on n'utilise pas de connexion guard, ce qui veut dire que la connexion ne sera pas détruite si l'un des deux objets est détruit ! Par exemple, en connectant à une fonction d'un objet détruit.  
+  
 Nous allons donc le déclarer avec la macro NazaraSlot  
-`NazaraSlot(Classe, Signal, NomDuSlot);`  
+```cpp
+NazaraSlot(Classe, Signal, NomDuSlot);
+```  
 Donc, comme ça:  
-`NazaraSlot(Nz::EventHandler, OnKeyPressed, windowKeyPressEvent);`  
+```cpp
+NazaraSlot(Nz::EventHandler, OnKeyPressed, windowKeyPressEvent);
+```  
 Il ne reste plus qu'à le connecter !  
 ```cpp
 windowKeyPressEvent.Connect(eventHandler.OnKeyPressed,
@@ -26,9 +31,9 @@ windowKeyPressEvent.Connect(eventHandler.OnKeyPressed,
     // Votre code
 });
 ```  
-Vous pouvez aussi le connecter à une fonction d'une classe:  
+Pour le connecter à une fonction d'une classe:  
 ```cpp
 windowKeyPressEvent.Connect(eventHandler.OnKeyPressed, votreObjet, &ClasseDeLObjet::Fonction, const Nz::WindowEvent::KeyEvent& event);
 ```  
-  
+­  
 ­- Fait par [S6066](https://github.com/S6066)
