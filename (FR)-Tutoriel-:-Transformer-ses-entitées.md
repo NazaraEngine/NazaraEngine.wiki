@@ -93,7 +93,7 @@ Dans Nz::EulerAngles, vous avez trois variables:
 * yaw, qui représente plus un degré de rotation "tourner".  
 ![yaw rotation](http://image.prntscr.com/image/5d648145a1c44945827d078254f733d7.png)
  
-* roll, qui représente plutôt un degré de rotation "rouler" comme vous verrez les aiguilles d'une montre.
+* roll, qui représente plutôt un degré de rotation "rouler" comme vous verrez les aiguilles d'une montre.  
 ![roll rotation](http://image.prntscr.com/image/3323eb1a68e54311a95d74efc7baffcb.png)  
 Vous vous en doutez que ce sera très souvent cette rotation que vous utiliserez :p 
 
