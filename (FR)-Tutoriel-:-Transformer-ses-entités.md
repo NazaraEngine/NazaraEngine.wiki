@@ -52,8 +52,8 @@ int main() {
     return EXIT_SUCCESS;
 }
 ```
-(Oui, j'ai changé l'indentation et c'est pas tout à fait le même code, m'en voulez pas ! :stuck_out_tongue: )
-Nous écrirons notre code entre les deux grandes lignes de commentaires.
+(Oui, j'ai changé l'indentation et c'est pas tout à fait le même code, m'en voulez pas ! :stuck_out_tongue: )  
+Nous écrirons notre code entre les deux grandes lignes de commentaires.  
 Tout d'abord, intéressons nous au NodeComponent :
 ``` cpp 
 Ndk::NodeComponent& nodeComponent = text->AddComponent<Ndk::NodeComponent>();
@@ -61,7 +61,7 @@ Ndk::NodeComponent& nodeComponent = text->AddComponent<Ndk::NodeComponent>();
 Vous l'aurez compris, c'est sur lui que l'on appliquera la grande majorité de (toutes ?) nos transformations.
 
 ## La position
-  C'est peut-être le changement que vous utiliserez le plus :stuck_out_tongue:
+  C'est peut-être le changement que vous utiliserez le plus. :stuck_out_tongue:  
 Pour ce faire, nous utiliserons la fonction membre SetPosition(). 
 Elle est surchargée pour soit prendre directement les positions, soit les obtenir via un Nz::Vector3f.
 Par exemple :
@@ -77,7 +77,7 @@ Ici, l'objet sera déplacé de 1.f sur l'axe X, et -0.5f sur l'axe Y.
 En d'autres termes, avec la configuration par défaut, ce sera un déplacement de 1 sur la droite et 0.5 vers le bas :stuck_out_tongue:
 
 ## L'échelle
-  Vous pouvez changer l'échelle d'une entité, via la fonction membre SetScale(). 1.0 représente l'entité en taille réelle.
+  Vous pouvez changer l'échelle d'une entité, via la fonction membre SetScale(). 1.f représente l'entité en taille réelle.
 Par exemple, si je veux la moitié de l'échelle du texte :
 ``` cpp
 nodeComponent.SetScale(0.5f);
@@ -87,7 +87,7 @@ Vous ne me comprenez pas ? :disappointed_relieved: Un exemple sera plus parlant.
 ``` cpp
 nodeComponent.SetScale(0.1f, 2.f);
 ```
-Ici, si vous testez ce bout de code, vous verrez un texte bien compressé sur l'axe des X et écrasé sur l'axe des Y (oui, j'aime torturer les objets :smiling_imp: ).
+Ici, si vous testez ce bout de code, vous verrez un texte bien compressé sur l'axe des X et écrasé (et même allongé !) sur l'axe des Y (oui, j'aime torturer les objets :smiling_imp: ).
 
 ## La rotation
   Pour la rotation, ça se complexifie. SetRotation() prend en paramètre un Nz::Quaternionf. Cette chose un peu étrange représente une rotation, et on peut utiliser les [angles d'Euler](https://fr.wikipedia.org/wiki/Angles_d%27Euler), que Nazara représente via la structure Nz::EulerAngles.  
