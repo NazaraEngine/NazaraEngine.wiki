@@ -74,7 +74,7 @@ nodeComponent.Move(1.f, -0.5f);
 ```
 
 Ici, l'objet sera déplacé de 1 sur l'axe X, et -0.5 sur l'axe Y.
-En d'autres termes, avec la configuration par défaut, ce sera un déplacement de 1 sur la droite et -0.5 vers le bas :stuck_out_tongue:
+En d'autres termes, avec la configuration par défaut, ce sera un déplacement de 1 sur la droite et 0.5 vers le bas :stuck_out_tongue:
 
 ## L'échelle
   Vous pouvez changer l'échelle d'une entité, via la fonction membre SetScale(). 1.0 représente l'entité en taille réelle.
@@ -94,7 +94,7 @@ Dans Nz::EulerAngles, vous avez trois variables (les schémas seront présentés
 
 * Roll : représente le roulis, ou encore le "tonneau" dans le langage aéronautique (pourrait être représenté en anglais, dans le cas de notre avion, par le relativement connu ["barrel roll"](https://www.youtube.com/watch?v=mv5qzMtLE60)). Il s'agit de la rotation autour de l'axe horizontal traversant la face avant et arrière de la forme.
 ![roll rotation](http://image.prntscr.com/image/8519a0c23c3541ca9d6dc0be09b5a0b0.png)
-Vous vous doutez que ce sera très souvent cette rotation que vous utiliserez :stuck_out_tongue:
+Vous vous doutez que ce sera très souvent cette rotation que vous utiliserez en 2D :stuck_out_tongue:
 
 Donc, revenons à nos codes. Il faut déjà construire les Euler Angles :
 ``` cpp
@@ -131,5 +131,5 @@ Bref, vous commencez à comprendre :stuck_out_tongue:
   Vous savez désormais faire des transformations sur les objets (du moins pour la 2D) !
 Merci d'avoir lu ce tuto et bonne continuation !
 
-Fait par [Ilearn(32)](https://github.com/Ilearn32)
-Corrigé par [Razakhel](https://github.com/Razakhel)
+Fait par [Ilearn(32)](https://github.com/Ilearn32)  
+Corrigé et complété par [Razakhel](https://github.com/Razakhel)
