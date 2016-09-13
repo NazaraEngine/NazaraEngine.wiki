@@ -73,7 +73,7 @@ Avec cette fonction, vous changez la position *absolue* de l'entité. Si vous so
 nodeComponent.Move(1.f, -0.5f);
 ```
 
-Ici, l'objet sera déplacé de 1 sur l'axe X, et -0.5 sur l'axe Y.
+Ici, l'objet sera déplacé de 1.f sur l'axe X, et -0.5f sur l'axe Y.
 En d'autres termes, avec la configuration par défaut, ce sera un déplacement de 1 sur la droite et 0.5 vers le bas :stuck_out_tongue:
 
 ## L'échelle
@@ -82,11 +82,18 @@ Par exemple, si je veux la moitié de l'échelle du texte :
 ``` cpp
 nodeComponent.SetScale(0.5f);
 ``` 
+  Cette fonction possède deux autres surcharges, une prenant un paramètre Nz::Vector3f et l'autre qui prend trois float (les deux premiers pour l'échelle X et Y, le dernier pour l'échelle Z qui est à 1.f par défaut). Ces versions sont plus "souple", je veux dire par là que vous avez la possibilité que l’échelle X de l'objet ne soit pas la même que celle de Y ou Z.  
+Vous ne me comprenez pas ? :disappointed_relieved: Un exemple sera plus parlant.
+``` cpp
+nodeComponent.SetScale(0.1f, 2.f);
+```
+Ici, si vous testez ce bout de code, vous verrez un texte bien compressé sur l'axe des X et écrasé sur l'axe des Y (oui, j'aime torturer les objets :smiling_imp: ).
 
 ## La rotation
   Pour la rotation, ça se complexifie. SetRotation() prend en paramètre un Nz::Quaternionf. Cette chose un peu étrange représente une rotation, et on peut utiliser les [angles d'Euler](https://fr.wikipedia.org/wiki/Angles_d%27Euler), que Nazara représente via la structure Nz::EulerAngles.  
 Dans Nz::EulerAngles, vous avez trois variables (les schémas seront présentés à l'aide d'un avion, solution en principe assez parlante) :
-* Pitch : représente l'orientation verticale, soit la rotation autour de l'axe horizontal qui, dans notre cas, traverse les deux ailes.
+* Pitch : représente l'orientation verticale, soit la rotation autour de l'axe horizontal qui, dans notre cas, traverse les deux ailes.  
+Si vous êtes plus à l'aise avec les termes aéronautiques, c'est l'action de "piquer" (pointer le nez de l'avion vers le bas) ou "cabrer" (monter le nez de l'avion) l'appareil.
 ![pitch rotation](http://image.prntscr.com/image/ee9f9f43d4a7411aba1d7c6b49f7aa6b.png)
 
 * Yaw : représente littéralement le cap, soit l'orientation à partir du "nez", ou encore la rotation sur l'axe vertical.
