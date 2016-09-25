@@ -115,7 +115,7 @@ Cela se fait à l'aide de la fonction `Move`, qui prend en paramètre un _float_
 ``` cpp
 comp.Move(100.f * application.GetUpdateTime(), 0.f);
 ```
-N'hésitez pas à modifier la vitesse, voir à créé une **variable** dédiée pour économiser du temps et des caractères !
+N'hésitez pas à modifier la vitesse, voir à créer une **variable** dédiée pour économiser du temps et des caractères !
 
 Nous déplaçons donc notre sprite sur la droite, en ajoutant à sa valeur **x** la vitesse. N'oubliez pas que l'axe **x** va de gauche à droite et l'axe **y** de haut en bas !
 ```
@@ -230,6 +230,6 @@ int main()
 }
 ```
 
-Merci à vous d'avoir lu ce tutoriel, j'espère qu'il vous a été utile ;) ! Bonne chance pour vos projet !
+Merci à vous d'avoir lu ce tutoriel, j'espère qu'il vous a été utile ;) ! Bonne chance pour vos projets !
 
 _jejeleterrible_ et _ilearn_
