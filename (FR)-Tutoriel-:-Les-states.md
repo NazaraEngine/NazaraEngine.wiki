@@ -19,7 +19,7 @@ On a de la chance, Nazara représente les states via la classe abstraite `Ndk::S
 * `bool Update(Ndk::StateMachine &fsm, float elapsedTime)` qui sera appelée à chaque frame. Elle prend comme paramètre une référence sur la machine d'état, et le temps écoulé entre chaque frame (obtenue grâce à `GetUpdateTime()` de `Ndk::Application`. Vous êtes censé en retourner true pour dire que tout s'est bien passé et on continue, false pour arrêter le programme car il y a une erreur ou que le jeu s'est terminé. 
 * `void Enter(Ndk::StateMachine &fsm)` comme une state peut-être appelée plusieurs fois, cette fonction fera ce qui est nécessaire la state.  
 NB: N'utilisez pas Enter() pour remplacer le constructeur.
-* ``void Leave(Ndk::StateMachine &fsm)` cette fonction fera le contraire de Enter(), elle fera ce qui est nécessaire pour que la state finisse son exécution dans de bonnes conditions.
+* `void Leave(Ndk::StateMachine &fsm)` cette fonction fera le contraire de Enter(), elle fera ce qui est nécessaire pour que la state finisse son exécution dans de bonnes conditions.  
 NB: Prévoyez le fait que une state puisse être appelée plusieurs fois et n'utilisez pas Leave() pour remplacer le destructeur. 
 
 Les `Ndk::State` devrons être gérés par des machines d'états, représentés par la classe `Ndk::StateMachine`. 
@@ -31,18 +31,26 @@ Pour notre première state, je vais l'appeler ... (oups, je manque d'inspiration
 
 class FirstState : public State {
 public:
-    void Enter(Ndk::StateMachine &fsm) override {
-    }
-    void Leave(Ndk::StateMachine &fsm) override {
-    }
-    bool Update(Ndk::StateMachine &fsm, float elapsedTime) override {
-        return true;
-    }
+    void Enter(Ndk::StateMachine &fsm) override;
+    void Leave(Ndk::StateMachine &fsm) override;
+    bool Update(Ndk::StateMachine &fsm, float elapsedTime) override;
 };
-
 ```
-A priori, rien n'est perturbant dans ce code. Mettez ça dans un fichier .hpp et nommez le (dans mon cas, FirstState.hpp).  
-Maintenant, place au StateMachine. Dans son constructeur, il prend un shared_ptr<Ndk::State> en paramètre, ce qui nous oblige à dynamiquement allouer la State, et d'avoir au moins une state à disposition.  
+``` cpp
+#include "FirstState.hpp"
+#include <NDK/StateMachine.hpp>
+
+void FirstState::Enter(Ndk::StateMachine &fsm) {
+}
+void FirstState::Leave(Ndk::StateMachine &fsm) {
+}
+bool FirstState::Update(Ndk::StateMachine &fsm, float elapsedTime) {
+    return true;
+}
+```
+
+A priori, rien n'est perturbant dans ce code. Mettez ça dans un fichier .hpp et la définition dans un .cpp et nommez les (dans mon cas, FirstState.hpp et FirstState.cpp).  
+Maintenant, place au StateMachine. Dans son constructeur, il prend un `shared_ptr<Ndk::State>` en paramètre, ce qui nous oblige à dynamiquement allouer la State, et d'avoir au moins une state à disposition.  
 Je suis tranquille, j'ai ma FirstState :stuck_out_tongue: .
 
 ``` cpp
@@ -60,7 +68,7 @@ int main() {
     auto firstState{ std::make_shared<FirstState>() };
     Ndk::StateMachine fsm{ firstState };
     while (app.Run()) {
-        if (!fsm.Update(app.GetUpdateTime()) {
+        if (!fsm.Update(app.GetUpdateTime())) {
             /* Gestion d'erreur */
             return EXIT_SUCCESS;
         }
@@ -69,13 +77,16 @@ int main() {
     return EXIT_SUCCESS;
 }
 ```
-TODO: Donner une explication au code
+Dans ce code, on créé d'abords la state, puis on la donne à la machine d'état. Et dans une boucle, on appelle la fonction membre Run() de `Ndk::Application`, rien de surprenant.  
+Ce qui  est plus intéressant de regarder, c'est le `fsm.Update(app.GetUpdateTime())`. On appelle Update() de la machine d'état et en interne, cette fonction, au départ, la première fois, appelle Enter() de la state, puis Update(). Quand vous demandez un changement de state via la fonction `ChangeState(std::shared_ptr<State>)`, elle appelle `Leave()` de l'ancienne state et appelle `Enter()` de la nouvelle.
 
-## Ressources partagées entre les states
-TODO: Structure contenant les données de states partagées et mis en commun par les states
+Et le if, c'est au cas où la state à une erreur, on renvoie false et ça arrête tout, ou juste pour dire que c'est la fin du jeu :slightly_smiling_face: .
 
 ## Plusieurs states
 TODO: S'y prendre avec plusieurs states
+
+## Ressources partagées entre les states
+TODO: Structure contenant les données de states partagées et mis en commun par les states
 
 ## Conclusion
 TODO: Faire la conclusion
