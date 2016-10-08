@@ -81,6 +81,7 @@ Dans ce code, on créé d'abords la state, puis on la donne à la machine d'éta
 Ce qui  est plus intéressant de regarder, c'est le `fsm.Update(app.GetUpdateTime())`. On appelle Update() de la machine d'état et en interne, cette fonction, au départ, la première fois, appelle Enter() de la state, puis Update(). Quand vous demandez un changement de state via la fonction `ChangeState(std::shared_ptr<State>)`, elle appelle `Leave()` de l'ancienne state et appelle `Enter()` de la nouvelle.
 
 Et le if, c'est au cas où la state à une erreur, on renvoie false et ça arrête tout, ou juste pour dire que c'est la fin du jeu :slightly_smiling_face: .
+TODO: terminer
 
 ## Plusieurs states
 TODO: S'y prendre avec plusieurs states
