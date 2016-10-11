@@ -91,10 +91,10 @@ Bouger _sprite_ de (vitesse * _deltaTime_ ; 0)
    
 Le _deltaTime_ est la différence de temps entre l'image (la _frame_) précédente et l'actuelle. Cette valeur est souvent (et il vaut mieux!) en dessous de 1 car, vous vous en doutez, l'affichage des images est très rapide (30 FPS _frame per second_ correspond à 30 images en 1 seconde). Ainsi, cela permet de réguler la vitesse des déplacements : si le PC est puissant et que vous ne multipliez pas par le _DT_ votre sprite bougera à la vitesse de la lumière !   
    
-La fonction permettant de tester si une touche est appuyée s'appelle `Nz::Keyboard::isKeyPressed()`. Elle prend en paramètre le _keycode_ de la touche, accesible via une _enum_.   
+La fonction permettant de tester si une touche est appuyée s'appelle `Nz::Keyboard::IsKeyPressed()`. Elle prend en paramètre le _keycode_ de la touche, accesible via une _enum_.   
 Ainsi, pour notre touche `Droite` il faut faire :   
 ``` cpp
-Nz::Keyboard::isKeyPressed(Nz::Keyboard::Right);
+Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Right);
 ```
 La fonction renvoie un **booléen** indiquant si la touche est pressée.
    
@@ -108,7 +108,7 @@ Ndk::NodeComponent &comp = sprEntity->GetComponent<Ndk::NodeComponent>();
 Nous créons donc une référence sur un _NodeComponent_ via cette fonction en passant le type du composant souhaité dans la **template**. Placez tout ceci dans la boucle, après le _Display_ de préférence.
 
 ## Bouger notre sprite
-Placez la condition (`if(Nz::Keyboard::isKeyPressed(Nz::Keyboard::Right)){}`) juste après la création de la référence.   
+Placez la condition (`if(Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Right)){}`) juste après la création de la référence.   
 Nous allons maintenant voir comment déplacer le sprite (via son _NodeComponent_) :  
 
 Cela se fait à l'aide de la fonction `Move`, qui prend en paramètre un _float_ pour l'axe **x** et un autre pour l'axe **y** (ainsi qu'un troisième pour l'axe **z** en 3d, que nous n'utiliserons pas).
