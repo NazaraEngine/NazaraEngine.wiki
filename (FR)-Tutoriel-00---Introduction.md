@@ -43,7 +43,8 @@ Attention, il est important que vous compreniez que le moteur de jeu Nazara est 
 
 La première étape pour développer le moteur consiste à l'acquérir en le téléchargeant, ceci peut se faire actuellement de deux façons:  
 
-1. En clonant le dépôt à l'aide d'un client Git (Sous Windows/OS X je vous recommande l'excellent [GitHub Desktop](https://desktop.github.com), via [ce guide](https://help.github.com/articles/cloning-a-repository/).  
+1. En clonant le dépôt à l'aide d'un client Git (Sous Windows/OS X je vous recommande l'excellent [GitHub Desktop](https://desktop.github.com), via [ce guide](https://help.github.com/articles/cloning-a-repository/). Vous pouvez également utiliser la ligne de commande suivante : 
+```git clone https://github.com/DigitalPulseSoftware/NazaraEngine.git```.
 2. En téléchargeant un [fichier .zip](https://github.com/DigitalPulseSoftware/NazaraEngine/archive/master.zip) contenant l'ensemble du code source du moteur.
 
 Le moteur étant en développement intensif et progressant presque chaque jour, je vous recommanderai la première option pour vous tenir plus facilement à jour.
