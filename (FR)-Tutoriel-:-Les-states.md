@@ -17,7 +17,7 @@ Et puis au pire, si encore, vous ne me comprenez pas, faites une recherche inter
 Assez de blabla, place au code :smile: !  
 On a de la chance, Nazara représente les states via la classe abstraite `Ndk::State`. Vous l'avez deviné, il faut dériver de cette classe pour construire nos propres states, et redéfinir 3 fonctions virtuelles pures qui sont :
 * `bool Update(Ndk::StateMachine &fsm, float elapsedTime)` qui sera appelée à chaque frame. Elle prend comme paramètre une référence sur la machine d'état, et le temps écoulé entre chaque frame (obtenue grâce à `GetUpdateTime()` de `Ndk::Application`. Vous êtes censé en retourner true pour dire que tout s'est bien passé et on continue, false pour arrêter le programme car il y a une erreur ou que le jeu s'est terminé. 
-* `void Enter(Ndk::StateMachine &fsm)` comme une state peut-être appelée plusieurs fois, cette fonction fera ce qui est nécessaire la state.  
+* `void Enter(Ndk::StateMachine &fsm)` comme une state peut-être appelée plusieurs fois, cette fonction fera ce qui est nécessaire à la state.  
 NB: N'utilisez pas Enter() pour remplacer le constructeur.
 * `void Leave(Ndk::StateMachine &fsm)` cette fonction fera le contraire de Enter(), elle fera ce qui est nécessaire pour que la state finisse son exécution dans de bonnes conditions.  
 NB: Prévoyez le fait que une state puisse être appelée plusieurs fois et n'utilisez pas Leave() pour remplacer le destructeur. 
