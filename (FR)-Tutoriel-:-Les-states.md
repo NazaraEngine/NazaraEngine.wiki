@@ -11,7 +11,7 @@ Ce n'est pas forcément la _meilleure_ solution, elle a ses avantages et ses inc
 ## Définition
 J'ai parlé (et j'en parlerai durant tout le tuto) de state. Si vous ne savez pas ce que c'est, et bien ça tombe bien, je vais l'expliquer :stuck_out_tongue: .  
 Par state, j'entends "un espace ou un état" du jeu. Si vous ne me comprenez pas, j'entends par "espace" que un bar est une state, une forêt est une state, etc ...  et "état" par un menu, et tout le tralala ...  
-Et puis au pire, si encore, vous ne me comprenez pas, faite une recherche internet. :trollface:  
+Et puis au pire, si encore, vous ne me comprenez pas, faites une recherche internet. :trollface:  
 
 ## Code
 Assez de blabla, place au code :smile: !  
