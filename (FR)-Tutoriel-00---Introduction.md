@@ -150,41 +150,41 @@ _Note: Pour l'instant, seuls les listes Debian et Archlinux sont disponibles, n'
 #### Module Audio (OpenAL et libsndfile) 
  - avec apt:
 ```bash
-$ sudo apt-get install libopenal-dev libsndfile1-dev
+sudo apt-get install libopenal-dev libsndfile1-dev
 ```
- - avec pacman
+ - avec pacman (nécessite d'être root)
 ```bash
-# pacman -S lib32-openal lib32-libsndfile
+pacman -S lib32-openal lib32-libsndfile
 ```
 
 #### Module Utilitaire (XCB, X11 et Freetype):
  - avec apt
 ```bash
-$ sudo apt-get install libxcb-cursor-dev libxcb-ewmh-dev libxcb-randr0-dev libxcb-icccm4-dev libxcb-keysyms1-dev libx11-dev libfreetype6-dev
+sudo apt-get install libxcb-cursor-dev libxcb-ewmh-dev libxcb-randr0-dev libxcb-icccm4-dev libxcb-keysyms1-dev libx11-dev libfreetype6-dev
 ```
- - avec pacman
+ - avec pacman (nécessite d'être root)
 ```bash
-# pacman -S libxcb libx11 freetype2
+pacman -S libxcb libx11 freetype2
 ```
 
 #### Module de rendu OpenGL:
  - avec apt
 ```bash
-$ sudo apt-get install mesa-common-dev libgl1-mesa-dev
+sudo apt-get install mesa-common-dev libgl1-mesa-dev
 ```
- - avec pacman
+ - avec pacman (nécessite d'être root)
 ```bash
-# pacman -S mesa
+pacman -S mesa
 ```
 
 #### Plugin Assimp:
  - avec apt
 ```bash
-$ sudo apt-get install libassimp-dev
+sudo apt-get install libassimp-dev
 ```
- - avec pacman
+ - avec pacman (nécessite d'être root)
 ```bash
-# pacman -S assimp
+pacman -S assimp
 ```
 
 Une fois les bons paquets installés, dirigez-vous vers le dossier build de Nazara (dans la console)
