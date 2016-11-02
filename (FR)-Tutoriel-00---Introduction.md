@@ -145,26 +145,46 @@ Comme vous pouviez vous y attendre, ouvrez un shell !
 
 Avant de procéder à la compilation, il va nous falloir nous assurer que quelques paquets dont dépend le moteur sont bien présents, en voici la liste par module:
 
-_Note: Pour l'instant, seuls la liste Debian est disponible, n'hésitez pas à me contacter si vous voulez que j'ajoute la liste correspondante à un gestionnaire de paquet._
+_Note: Pour l'instant, seuls les listes Debian et Archlinux sont disponibles, n'hésitez pas à me contacter si vous voulez que j'ajoute la liste correspondante à un autre gestionnaire de paquet._
 
-Module Audio (OpenAL et libsndfile):
+#### Module Audio (OpenAL et libsndfile) 
+ - avec apt:
 ```bash
 sudo apt-get install libopenal-dev libsndfile1-dev
 ```
+ - avec pacman (nécessite d'être root)
+```bash
+pacman -S lib32-openal lib32-libsndfile
+```
 
-Module Utilitaire (XCB, X11 et Freetype):
+#### Module Utilitaire (XCB, X11 et Freetype):
+ - avec apt
 ```bash
 sudo apt-get install libxcb-cursor-dev libxcb-ewmh-dev libxcb-randr0-dev libxcb-icccm4-dev libxcb-keysyms1-dev libx11-dev libfreetype6-dev
 ```
+ - avec pacman (nécessite d'être root)
+```bash
+pacman -S libxcb libx11 freetype2
+```
 
-Module de rendu OpenGL:
+#### Module de rendu OpenGL:
+ - avec apt
 ```bash
 sudo apt-get install mesa-common-dev libgl1-mesa-dev
 ```
+ - avec pacman (nécessite d'être root)
+```bash
+pacman -S mesa
+```
 
-Plugin Assimp:
+#### Plugin Assimp:
+ - avec apt
 ```bash
 sudo apt-get install libassimp-dev
+```
+ - avec pacman (nécessite d'être root)
+```bash
+pacman -S assimp
 ```
 
 Une fois les bons paquets installés, dirigez-vous vers le dossier build de Nazara (dans la console)
