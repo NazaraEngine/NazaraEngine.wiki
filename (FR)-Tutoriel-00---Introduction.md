@@ -145,7 +145,8 @@ Comme vous pouviez vous y attendre, ouvrez un shell !
 
 Avant de procéder à la compilation, il va nous falloir nous assurer que quelques paquets dont dépend le moteur sont bien présents, en voici la liste par module:
 
-_Note: Pour l'instant, seuls les listes Debian et Archlinux sont disponibles, n'hésitez pas à me contacter si vous voulez que j'ajoute la liste correspondante à un autre gestionnaire de paquet._
+_Note: Pour l'instant, seuls les listes Debian et Archlinux sont disponibles, n'hésitez pas à me contacter si vous voulez que j'ajoute la liste correspondante à un autre gestionnaire de paquet.
+Toutefois, pour ceux qui utilise pacman, si vous souhaitez ajouter les lib en 64bit, vous devrez [ajouter le dépo \[Multilib\]](https://wiki.archlinux.org/index.php/multilib) et ajouter le préfix `lib32-` pour chaque paquet_
 
 #### Module Audio (OpenAL et libsndfile) 
  - avec apt:
@@ -154,7 +155,7 @@ sudo apt-get install libopenal-dev libsndfile1-dev
 ```
  - avec pacman (nécessite d'être root)
 ```bash
-pacman -S lib32-openal lib32-libsndfile
+pacman -S openal libsndfile
 ```
 
 #### Module Utilitaire (XCB, X11 et Freetype):
