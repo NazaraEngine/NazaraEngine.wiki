@@ -226,7 +226,8 @@ Attention à une chose, les bibliothèques dynamiques utilisées par le moteur s
 # Utilisation du moteur en dehors des exemples
 
 Si vous désirez faire un projet indépendant utilisant Nazara, il vous suffit de compiler le moteur, et de configurer votre projet pour qu'il aille chercher les includes de Nazara au bon endroit (le dossier include du dépôt), ainsi que les bibliothèques (dans le dossier lib/<compilateur>/<configuration>).  
-Il vous faudra également copier les fichiers .dll se retrouvant dans les dossiers extlibs/lib/common/<configuration> et lib/<compilateur>/<configuration> à côté de l'exécutable de votre projet afin de le rendre autonome.
+Il vous faudra également copier les fichiers .dll se retrouvant dans les dossiers extlibs/lib/common/<configuration> et lib/<compilateur>/<configuration> à côté de l'exécutable de votre projet afin de le rendre autonome.  
+N'oubliez pas de définir la macro NAZARA_DEBUG en debug.
 
 **Rédaction d'un mini-tutoriel pour configurer le projet en fonction de l'IDE à venir**
 
