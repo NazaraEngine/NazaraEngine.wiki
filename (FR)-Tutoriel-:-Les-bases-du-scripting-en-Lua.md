@@ -36,7 +36,7 @@ Tout l'environnement Lua est géré par la classe `Nz::LuaInstance`.
 ```cpp
 Nz::LuaInstance lua;
 // Les deux moyens principaux pour charger un script:
-if (!lua.LoadFromFile("script.lua")) // Depuis un fichier
+if (!lua.ExecuteFromFile("script.lua")) // Depuis un fichier
 {
   std::cerr << "Failes to load script \"script.lua\"": << lua.GetLastError() << std::endl;
   return EXIT_FAILURE;
