@@ -100,11 +100,47 @@ Nz::Vector2f vec = lua.Check<Nz::Vector2f>(&index);
 lua.Pop(); // pop global vec
 ```
 La plupart des lignes sont commentés donc comprehensibles, sauf la ligne 11.
-Ici, nous passons un pointeur au lieu d'une simple valeur parce que les types personnalisés peuvent aller chercher plusieurs valeur Lua differentes, donc au final l'indice peut ne pas être la même qu'au début. (TODO: mieux expliquer (via exemple par ex...) ? Il est 23:30, il faut pas m'en vouloir 😛)
+Ici, nous passons un pointeur au lieu d'une simple valeur parce que les types personnalisés peuvent aller chercher plusieurs valeur Lua differentes, donc au final l'indice peut ne pas être la même qu'au début. (TODO: mieux expliquer)
 
 #### Récupérer une table Lua
 
 ## Passer une variable à Lua
+#### Passer une variable par copie
+Il n'y a rien de plus simple :
+```cpp
+int i = 42;
+bool b = true;
+float f = 4.2f;
+Nz::String str = "La grande question sur la vie, l'univers et le reste";
+
+lua.PushGlobal("i", i);
+lua.PushGlobal("b", b);
+lua.PushGlobal("f", f);
+lua.PushGlobal("str", str);
+```
+Et voilà ! La valeur de `i`, `b`, `f` et `str` sont accessible depuis Lua, mais attention, si on modifie la valeur en Lua, en C++, la valeur restera inchangée, puisqu'on lui donne une copie de la variable.
+
+(Il faut noter que `Nz::LuaInstance::PushGlobal` est juste un raccourci, voilà son contenu :
+```cpp
+Push<T>(std::forward<T>(arg)); // (arg est de type T&&)
+SetGlobal(name);
+```
+)
+
+#### Passer un Handle de la variable
+Pour éviter cela, Nazara a une classe bien pratique : [`Nz::ObjectHandle`](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Core/ObjectHandle.hpp) qui prend un objet qui doit hériter de [`Nz::HandledObject`](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Core/HandledObject.hpp), mais cela signifie que seul les objets étant enfant de cette classe pourront avoir un `Handle` en Lua et éviter d'avoir une erreur de segmentation à cause de la durée de vie du pointeur/référence donné.
+
+Il suffit de donner cet Handle au Lua pour que la magie opère :
+```cpp
+lua.PushGlobal("World", world.CreateHandle());
+```
+à (TODO: majuscule :D ) partir de maintenant, on pourra créer une entité en Lua ainsi sans problème :
+```lua
+local entity = World:CreateEntity()
+```
+(TODO : Oops, parler du bind des classes de Nazara avant cette partie)
+
+#### Donner une valeur à une table Lua
 ...
 
 ## Appeler une fonction depuis Lua
