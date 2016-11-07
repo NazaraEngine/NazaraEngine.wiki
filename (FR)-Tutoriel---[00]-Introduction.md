@@ -16,7 +16,7 @@ Nazara est divisé en différents modules, chacun exposant un set différent de 
 * Module de scripting Lua (NazaraLua)
 * Module réseau (NazaraNetwork)
 * Module de bruits mathématiques (NazaraNoise)
-* Module physique 3D (NazaraPhysics)
+* Module physique 3D (NazaraPhysics3D)
 * Module utilitaire (NazaraUtility)
 * Module de rendu OpenGL (NazaraRenderer)
 * Module graphique (NazaraGraphics)
@@ -56,4 +56,4 @@ N'oubliez pas de définir la macro NAZARA_DEBUG en debug.
 
 Maintenant que le moteur est compilé et que vous avez sous la main un projet fonctionnel, nous pouvons commencer à apprendre la façon dont on se sert du moteur, je vous recommande d'étudier les démos qui contiennent souvent des commentaires (en français) expliquant ce qui est fait, mais l'étape la plus facile est encore de suivre le tutoriel.
 
-[https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel-01---Hello-World]((FR) Tutoriel 01 - Hello World)
+[https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel---%5B01%5D-Hello-World]((FR) Tutoriel [01] Hello World)
