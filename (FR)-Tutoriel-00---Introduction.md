@@ -39,7 +39,7 @@ Ici vous avez le choix entre utiliser les binaires déjà compilés du moteur, d
 
 Compiler le moteur vous permet de vous assurer de la compatibilité avec votre plate-forme et d'obtenir les dernières mises à jour, mais cela peut prendre du temps et des ressources que n'ont pas tous les ordinateurs. Pour cette raison je vous recommande de télécharger les binaires de la dernière version.
 
-Néanmoins, si vous souhaitez quand même compiler le moteur, je vous invite à regarder l'article dédié: <lien>
+Néanmoins, si vous souhaitez quand même compiler le moteur, je vous invite à regarder l'article dédié: [Guide de compilation du moteur](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Compiler-le-moteur)
 Je vous recommande d'utiliser les precompilés,
 
  ___
