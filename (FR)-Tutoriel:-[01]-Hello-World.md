@@ -37,11 +37,11 @@ La prochaine étape qui nous intéresse consiste à créer une fenêtre, cela se
 
 ```c++
     Nz::RenderWindow& mainWindow = application.AddWindow<Nz::RenderWindow>();
-    mainWindow.Create(Nz::VideoMode(800, 600, 32), "Test");
+    mainWindow.Create(Nz::VideoMode(800, 600), "Test");
 ```
 
 La première ligne demande à notre application d'instancier un objet fenêtre de type `Nz::RenderWindow` (étant donné que nous désirons effectuer un rendu à l'intérieur), cette classe faisant partie du module de rendu de Nazara, nous n'oublierons pas d'inclure `Nazara/Renderer.hpp`.  
-La seconde ligne va créer la fenêtre en question en précisant des paramètres comme le mode vidéo (définissant la taille de la rendu de la fenêtre, c'est-à-dire sans les bordures, et le nombre de bits par pixel), ainsi que son titre et accessoirement d'autres choses que nous ne définirons pas ici.
+La seconde ligne va créer la fenêtre en question en précisant des paramètres comme le mode vidéo (définissant la taille de la rendu de la fenêtre, c'est-à-dire sans les bordures), ainsi que son titre et accessoirement d'autres choses que nous ne définirons pas ici.
 
 Créer la fenêtre de cette façon rend l'application propriétaire de la fenêtre, ce qui nous libère de sa gestion mémoire et nous offre d'autres avantages que nous verrons par la suite.
 
