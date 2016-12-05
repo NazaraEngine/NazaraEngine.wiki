@@ -371,4 +371,6 @@ Notre fond noir étant un peu triste, voici une ligne vous permettant de changer
     world.GetSystem<Ndk::RenderSystem>().SetDefaultBackground(Nz::ColorBackground::New(Nz::Color(117, 122, 214)));
 ```
 
-Je vous invite à expérimenter comme bon vous semble !
+Je vous invite à expérimenter comme bon vous semble !  
+  
+[(FR) Tutoriel: [02] Gestion des événements](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel:-%5B02%5D-Gestion-des-%C3%A9v%C3%A9nements)
