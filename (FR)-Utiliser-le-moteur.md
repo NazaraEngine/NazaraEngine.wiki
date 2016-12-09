@@ -32,4 +32,4 @@ Dans cette partie nous allons voir comment utiliser le moteur avec votre IDE pr√
 
  ___
 
-Par [Feldrise](https://github.com/Feldrise/)
+Par [Feldrise](https://feldrise.com/)
