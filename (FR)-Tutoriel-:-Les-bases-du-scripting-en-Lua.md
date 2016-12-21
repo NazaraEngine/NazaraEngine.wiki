@@ -1,5 +1,5 @@
 # Introduction
-Dans ce tuto, il sera considéré que le [Tutoriel 01](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel-01---Hello-World) est lu et compris. L a programmation en Lua ne sera pas expliqué, donc considéré aussi comme maîtrisé.
+Dans ce tuto, il sera considéré que le [Tutoriel 01](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel:-%5B01%5D-Hello-World) est lu et compris. La programmation en Lua ne sera pas expliqué, donc considéré aussi comme maîtrisé.
 
 TODO : Expliquer utilisation language scripting dans un jeu (ou même application en général)
 
