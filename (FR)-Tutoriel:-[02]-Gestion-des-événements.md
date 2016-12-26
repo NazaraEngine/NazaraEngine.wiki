@@ -61,7 +61,8 @@ Bien que nous n'ayons ici aucune gestion des événements apparente, le moteur e
 
 Rajoutez maintenant la ligne suivante après la création de la fenêtre 
  ```cpp
-mainWindow.EnableCloseOnQuit(false);```
+mainWindow.EnableCloseOnQuit(false);
+```
 
 Compilez et testez: la fenêtre refuse maintenant de se fermer.
 
