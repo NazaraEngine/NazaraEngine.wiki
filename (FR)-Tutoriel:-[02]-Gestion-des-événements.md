@@ -67,6 +67,25 @@ mainWindow.EnableCloseOnQuit(false);
 Compilez et testez: la fenêtre refuse maintenant de se fermer.
 
 Le système d'exploitation envoie toujours un événement de fermeture à notre fenêtre que nous décidons d'ignorer, purement et simplement.
+![_What you're saying Windows? Can't hear you._](http://i0.kym-cdn.com/photos/images/original/000/368/968/658.jpg)
 
-![](http://i0.kym-cdn.com/photos/images/masonry/000/372/558/3b2.jpg)
+Nous allons donc maintenant nous intéresser à la gestion des événements, et pour ce faire nous allons nous intéresser à la classe `Nz::EventHandler`, pas besoin de l'inclure car elle l'est déjà par le header de la classe `Nz::Window` :)
 
+Cette classe est instanciée et détenue par la fenêtre, son rôle est de réceptionner les événements de cette dernière et de les notifier, autrement dit déclencher les signaux associés aux événements.
+
+Voici la liste des événements qu'il est possible d'intercepter:
+* **OnGainedFocus:** Déclenché lorsque la fenêtre gagne le focus (lorsqu'elle devient l'application active)
+* **OnLostFocus:** Déclenché lorsque la fenêtre perd le focus (qu'une autre application devient l'application active)
+* **OnKeyPressed:** Déclenché lors de l'appui d'une touche (la fenêtre doit avoir le focus pour déclencher cet événement)
+* **OnKeyReleased:** Déclenché lorsqu'une touche est relâchée (de même
+* **OnMouseButtonPressed:** Déclenché lorsqu'un bouton de la souris est cliqué (de même, la fenêtre doit avoir le focus)
+* **OnMouseButtonReleased:** Déclenché lorsqu'un bouton de la souris est relâché
+* **OnMouseButtonDoubleClicked:** Déclenché lorsqu'un bouton de la souris est cliqué rapidement deux fois (des événements Pressed/Released sont quand même déclenchés).
+* **OnMouseEntered:** Appelé lorsque la souris rentre dans la zone d'affichage de la fenêtre depuis l'extérieur (nécessite le focus).
+* **OnMouseLeft:** Appelé lorsque la souris sort de la zone d'affichage de la fenêtre.
+* **OnMouseMoved:** Appelé lorsque la souris effectue un déplacement à l'intérieur de la zone d'affichage de la fenêtre.
+* **OnMouseWheelMoved:** Appelé lorsque la molette de la souris est tournée lorsque la souris survole la zone d'affichage de la fenêtre.
+* **OnMoved:** Appelé lorsque la fenêtre est déplacée sur l'écran.
+* **OnQuit:** Appelé lorsqu'une demande de fermeture est envoyée à la fenêtre (peut venir d'un clic sur le bouton de fermeture, du système d'exploitation à l'extinction, ...)
+* **OnResized:** Appelé lorsque la fenêtre change de taille.
+* **OnTextEntered:** Appelé en même temps que l'appui sur une touche, permet de récupérer le "texte" produit par cette touche (filtré par le système).
