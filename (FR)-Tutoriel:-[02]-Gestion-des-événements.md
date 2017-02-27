@@ -61,12 +61,12 @@ Bien que nous n'ayons ici aucune gestion des événements apparente, le moteur e
 
 Rajoutez maintenant la ligne suivante après la création de la fenêtre 
  ```cpp
-mainWindow.EnableCloseOnQuit(false);
+	mainWindow.EnableCloseOnQuit(false);
 ```
 
 Compilez et testez: la fenêtre refuse maintenant de se fermer.
 
-Le système d'exploitation envoie toujours un événement de fermeture à notre fenêtre que nous décidons d'ignorer, purement et simplement.
+Le système d'exploitation envoie toujours un événement de fermeture à notre fenêtre que nous décidons d'ignorer, purement et simplement.  
 ![_What you're saying Windows? Can't hear you._](http://i0.kym-cdn.com/photos/images/original/000/368/968/658.jpg)
 
 Nous allons donc maintenant nous intéresser à la gestion des événements, et pour ce faire nous allons nous intéresser à la classe `Nz::EventHandler`, pas besoin de l'inclure car elle l'est déjà par le header de la classe `Nz::Window` :)
@@ -88,4 +88,31 @@ Voici la liste des événements qu'il est possible d'intercepter:
 * **OnMoved:** Appelé lorsque la fenêtre est déplacée sur l'écran.
 * **OnQuit:** Appelé lorsqu'une demande de fermeture est envoyée à la fenêtre (peut venir d'un clic sur le bouton de fermeture, du système d'exploitation à l'extinction, ...)
 * **OnResized:** Appelé lorsque la fenêtre change de taille.
-* **OnTextEntered:** Appelé en même temps que l'appui sur une touche, permet de récupérer le "texte" produit par cette touche (filtré par le système).
+* **OnTextEntered:** Appelé en même temps que l'appui sur une touche (sauf touche ne produisant aucun texte), permet de récupérer le "texte" produit par cette touche (filtré par le système).
+
+Chaque événement donne accès à des informations différentes relatives à son contexte, par exemple l'événement "OnKeyPressed" donne accès à la touche pressée, mais aussi à quelques informations (est-ce que l'événement est issu d'une répétition de touche, est-ce que la touche système était enfoncé à ce moment, etc.).
+
+Mais trêve de théorie, passons à la pratique !
+
+Avant toute chose, il nous faut récupérer l'objet EventHandler associé à la fenêtre:
+
+```cpp
+	Nz::EventHandler& eventHandler = mainWindow.GetEventHandler();
+```
+
+Faites attention à cet objet, car sa durée de vie est très fortement liée à celle de la fenêtre.  
+(Petite précision: il n'est pas nécessaire que la fenêtre soit créée pour pouvoir récupérer cet objet, mais aucun événement ne sera transmis tant que ce ne sera pas le cas).
+
+Nous allons maintenant nous attacher à l'événement **OnKeyPressed** à l'aide d'une lambda:
+```cpp
+	eventHandler.OnKeyPressed.Connect([] (const Nz::EventHandler*, const Nz::WindowEvent::KeyEvent& e)
+	{
+		std::cout << Nz::Keyboard::GetKeyName(e.code) << std::endl;
+	});
+```
+
+Lancez votre programme, appuyez sur des touches de votre clavier au hasard (en ayant le focus de la fenêtre), et profitez.
+
+<screenshot résultat console>
+
+<rapide tour d'horizon des signaux, slots>
