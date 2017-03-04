@@ -108,11 +108,23 @@ Nous allons maintenant nous attacher à l'événement **OnKeyPressed** à l'aide
 	eventHandler.OnKeyPressed.Connect([] (const Nz::EventHandler*, const Nz::WindowEvent::KeyEvent& e)
 	{
 		std::cout << Nz::Keyboard::GetKeyName(e.code) << std::endl;
+
+		// Profitons-en aussi pour nous donner un moyen de quitter le programme
+		if (e.code == Nz::Keyboard::Escape)
+			Ndk::Application::Instance()->Quit(); // Cette ligne casse la boucle Run() de l'application
 	});
 ```
 
 Lancez votre programme, appuyez sur des touches de votre clavier au hasard (en ayant le focus de la fenêtre), et profitez.
 
-<screenshot résultat console>
+![Le résultat en images](https://i.snag.gy/zdAsye.jpg)
+
+Ce qu'il se passe est assez clair: à chaque fois que nous allons appuyer sur une touche de notre clavier, un événement **OnKeyPressed** sera généré et notre fonction y étant attachée, elle sera appelée, affichant alors le nom de la touche pressée (notez que le retour de la fonction `Nz::Keyboard::GetKeyName` dépend de la plateforme et ne sera pas le même partout).
+
+Mais au fait, comment fonctionnent-ils ces signaux ?
+
+Un signal est un événement auquel un acteur externe vient se rattacher, afin d'être notifié par le déclenchement du signal, passant par la même occasion un ensemble d'événements, dans le cas précis les événements de fenêtrage.
+
+
 
 <rapide tour d'horizon des signaux, slots>
