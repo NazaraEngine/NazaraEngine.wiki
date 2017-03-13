@@ -51,13 +51,13 @@ int main(int argc, char* argv[])
 }
 ```
 
-Si vous avez suivi le tutoriel précédent, ce code ne vous est pas étranger et est constituée de quatre parties:
+Si vous avez suivi le tutoriel précédent, ce code ne vous est pas étranger et est constitué de quatre parties:
 1. L'initialisation du moteur et la création de notre fenêtre.
 2. La création d'un monde paramétré pour le rendu 2D.
 3. La création d'une entité pour la caméra redirigeant le rendu vers la fenêtre.
 4. Notre boucle principale, maintenant l'application ouverte et actualisant la fenêtre.
 
-Bien que nous n'ayons ici aucune gestion des événements apparente, le moteur en effectue pourtant derrière: si vous cliquez sur la traditionnelle croix rouge de fermeture de la fenêtre, celle-ci se ferme. Cela peut sembler anodin mais pourtant ce qu'il s'est passé derrière est que le moteur a reçu un événement demandant la fermeture de la fenêtre de la part du système et a fermé celle-ci.
+Bien que nous n'ayons ici aucune gestion des événements apparentes, le moteur en effectue pourtant derrière: si vous cliquez sur la traditionnelle croix rouge de fermeture de la fenêtre, celle-ci se ferme. Cela peut sembler anodin mais pourtant ce qu'il s'est passé derrière est que le moteur a reçu un événement demandant la fermeture de la fenêtre de la part du système et a fermé celle-ci.
 
 Rajoutez maintenant la ligne suivante après la création de la fenêtre 
  ```cpp
