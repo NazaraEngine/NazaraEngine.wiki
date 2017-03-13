@@ -237,7 +237,7 @@ class SignalTest
 Et nous voici avec un callback parfaitement sûr, dont la connexion sera rompue automatiquement à la destruction de l'objet !
 
 Quelques petites remarques sur les signaux pour terminer:  
-- La macro `NazaraSlot` est faite pour fonctionner uniquement avec un signal émetteur défini par `NazaraSignal`, que je vous recommande pour définir vos propres signaux au niveau de classes (si votre utilisation sort de ce cadre, jetez un coup d'œil à la classe `Nz::Signal<>::ConnectionGuard` qui est à la base des slots).
+- La macro `NazaraSlot` est faite pour fonctionner uniquement avec un signal émetteur définit par `NazaraSignal`, que je vous recommande pour définir vos propres signaux au niveau de classes (si votre utilisation sort de ce cadre, jetez un coup d'œil à la classe `Nz::Signal<>::ConnectionGuard` qui est à la base des slots).
 - L'ordre d'exécution des signaux n'a aucune garantie d'être le même que l'ordre de connexion, veillez à ne pas baser la logique de votre programme là-dessus.
 - Beaucoup de classes du moteur définissent un ensemble de signaux que vous êtes libres d'utiliser, explorez les headers pour les trouver (ils sont tous situés à la fin de la partie publique de la classe).
 
