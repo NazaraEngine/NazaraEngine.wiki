@@ -77,7 +77,7 @@ Voici la liste des événements qu'il est possible d'intercepter:
 * **OnGainedFocus:** Déclenché lorsque la fenêtre gagne le focus (lorsqu'elle devient l'application active)
 * **OnLostFocus:** Déclenché lorsque la fenêtre perd le focus (qu'une autre application devient l'application active)
 * **OnKeyPressed:** Déclenché lors de l'appui d'une touche (la fenêtre doit avoir le focus pour déclencher cet événement)
-* **OnKeyReleased:** Déclenché lorsqu'une touche est relâchée (de même
+* **OnKeyReleased:** Déclenché lorsqu'une touche est relâchée
 * **OnMouseButtonPressed:** Déclenché lorsqu'un bouton de la souris est cliqué (de même, la fenêtre doit avoir le focus)
 * **OnMouseButtonReleased:** Déclenché lorsqu'un bouton de la souris est relâché
 * **OnMouseButtonDoubleClicked:** Déclenché lorsqu'un bouton de la souris est cliqué rapidement deux fois (des événements Pressed/Released sont quand même déclenchés).
