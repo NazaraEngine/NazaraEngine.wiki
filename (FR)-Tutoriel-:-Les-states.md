@@ -1,56 +1,75 @@
 ## Introduction
-Vous avez, avec les précédents tutoriels, appris à créer des objets, à les bouger dans l'espace, à les modifier, etc ... c'est génial. Cependant, ce n'est pas suffisant pour créer un jeu. Et si je vous demandais, par exemple, comment feriez-vous pour passez d'un menu de casse-brique au jeu ? De la ville à la forêt (comme dans Zelda) ?   
-En faisant des fonctions qui représente chacune de ces states ? En vous débrouillant avec des if ?
+Vous avez avec les précédents tutoriels, appris à créer des objets, à les mouvoir dans l'espace, à les modifier, etc ... ce qui est déjà très bien. Dans ce tuto, on va aborder une autre facette des jeux vidéos, les states (ou états).   
+Pour commencer, je vais tout d’abord vous poser une question :
+> Supposons que vous codez un jeu de casse-brique, vous souhaitez y ajouter un menu en plus de la partie, une fois le menu et le jeu codés, comment feriez-vous pour passer de ce menu de départ à la partie de jeu ?
 
-Faut avouer que ces techniques ne sont pas géniale : les if feront de votre code une véritable pagaille pas maintenable, les fonctions du code non pas horrible mais difficile à maintenir, surtout quand une state peut déboucher sur plusieurs autres states, à force, ça devient du code peu propre. 
+Si vous n'êtes pas inspirés, voyons avec une vision plus "intéressante" pour les amateurs de RPG :
+> Supposons que vous codez un jeu du même style que Zelda : _A Link to the past_, vous vous trouvez dans la ville, et votre personnage emprunte une porte et donc, entre dans une maison, comment feriez-vous pour que d'un coup, on ne voit non plus la ville, mais l’intérieur de la maison ?
+
+Parfois, on a des propositions du style : 
+> Faisons des fonctions qui représente chacun de ces endroits    
+
+Ou encore
+> Débrouillons nous avec des if dans la main et en fonction de ça, on dessine   
+
+(Il y en a d'autres, mais on va se contenter de cela)
+
+Disons le tout de suite, ces solutions sont loin d'être ne serait-ce que acceptable : 
+* Les if dans le main pour décider de changement de states (avec le code du déroulement de la state directement dans le main en plus) est une solution à éviter **absolument**. Point de vue évolutivité et maintenabilité, c'est un des pires choix possible, dès que vous voulez changer le comportement d'une state, vous devez modifier les autres. Vous vous en doutez bien que à force, le code deviendra un véritable capharnaüm, cauchemardesque à lire et à maintenir :smile: 
+* Fort heureusement, peu de personnes vont penser à utiliser les if, et penserons plutôt aux fonctions, du style Menu(), Game() etc ... et y passer un contexte (une structure StateInfo en paramètre de fonction par exemple). Ce n'est pas une très mauvaise solution, en revanche, il n'est pas impossible que d'une state, vous pussiez en rejoindre plusieurs autres et dans ces moments, si on veut éviter d'appeler directement la fonction représentant la state qui va être appelée dans la fonction de state actuelle (vous savez, problème de pile, tout ça ...), vous auriez assez de mal à implémenter ceci de manière simple et efficace (ceci dit, rien n'est impossible).
 
 Mais du coup, quelle autre solution propre utiliser ?  
-La réponse se trouve ... ici :smile: .  
-Ce n'est pas forcément la _meilleure_ solution, elle a ses avantages et ses inconvénients. En revanche, elle a le mérite d'être plutôt facile à maintenir, certes un peu plus longue à mettre en place, mais bon, ce n'est pas avec quelques fichiers en plus que vous allez mourir de toute façon. :stuck_out_tongue: 
+Ma réponse se trouve ... ici :smile: .  
+J'insiste sur le fait que ce n'est pas forcément la _meilleure_ solution, nonobstant, elle possède des avantages très utiles : elle a le mérite d'être plutôt facile à maintenir, relativement propre, même si elle est un chouïa plus longue à mettre en place que les autres méthodes (immondes), présentés plus haut (sauf si vous aimez le code sale, mais dans ce cas, je n'y peux plus rien pour vous).  
 
 ## Définition
-J'ai parlé (et j'en parlerai durant tout le tuto) de state. Si vous ne savez pas ce que c'est, et bien ça tombe bien, je vais l'expliquer :stuck_out_tongue: .  
-Par state, j'entends "un espace ou un état" du jeu. Si vous ne me comprenez pas, j'entends par "espace" que un bar est une state, une forêt est une state, etc ...  et "état" par un menu, et tout le tralala ...  
-Et puis au pire, si encore, vous ne me comprenez pas, faites une recherche internet. :trollface:  
+TODO : expliquer plus clairement qu'en balançant des pages wikipédia
+Un premier pattern : https://en.wikipedia.org/wiki/State_pattern
+Un deuxième pattern : https://en.wikipedia.org/wiki/Strategy_pattern
 
 ## Code
-Assez de blabla, place au code :smile: !  
-On a de la chance, Nazara représente les states via la classe abstraite `Ndk::State`. Vous l'avez deviné, il faut dériver de cette classe pour construire nos propres states, et redéfinir 3 fonctions virtuelles pures qui sont :
-* `bool Update(Ndk::StateMachine &fsm, float elapsedTime)` qui sera appelée à chaque frame. Elle prend comme paramètre une référence sur la machine d'état, et le temps écoulé entre chaque frame (obtenue grâce à `GetUpdateTime()` de `Ndk::Application`. Vous êtes censé en retourner true pour dire que tout s'est bien passé et on continue, false pour arrêter le programme car il y a une erreur ou que le jeu s'est terminé. 
-* `void Enter(Ndk::StateMachine &fsm)` comme une state peut-être appelée plusieurs fois, cette fonction fera ce qui est nécessaire à la state.  
-NB: N'utilisez pas Enter() pour remplacer le constructeur.
-* `void Leave(Ndk::StateMachine &fsm)` cette fonction fera le contraire de Enter(), elle fera ce qui est nécessaire pour que la state finisse son exécution dans de bonnes conditions.  
-NB: Prévoyez le fait que une state puisse être appelée plusieurs fois et n'utilisez pas Leave() pour remplacer le destructeur. 
+On n'aura pas besoin d'implémenter à la main tout ceci, en effet, Nazara nous simplifie la vie, les states sont déjà implémentés. Tout le mécanisme se cache derrière les classes `Ndk::State` (abstraite) et `Ndk::StateMachine`. Vous l'aurez deviné, il faut dériver de `Ndk::State` pour construire nos propres états et définir 3 fonctions virtuelles pures que sont :
+* `bool Update(Ndk::StateMachine& fsm, float elapsedTime)` qui sera appelée à chaque frame. Elle prend comme paramètre une référence sur la machine d'état, et le temps écoulé entre chaque frame (obtenue grâce à `GetUpdateTime()` de `Ndk::Application`). Vous êtes censé retourner `true` afin de signaler que tout s'est bien passé et que l'on peut continuer, ou `false` pour arrêter le programme car une erreur est survenue. Notez que vous pouvez également retourner `false` lorsque c'est la fin de votre jeu. 
+* `void Enter(Ndk::StateMachine& fsm)` il n'est pas impossible qu'une state soit appelée plusieurs fois (le "comment ?" sera expliqué plus bas), et cette fonction s'occupe de remettre l'état dans un état cohérent, elle peut aussi être utilisée pour faire des petites initialisations.   
+NB : N'utilisez pas Enter() pour remplacer le constructeur.
+* `void Leave(Ndk::StateMachine& fsm)` cette fonction fera le contraire de Enter(), elle fera ce qui est nécessaire pour que la state finisse son exécution dans de bonnes conditions.  
+NB : Comme pour Enter(), n'utilisez pas Leave() pour remplacer le destructeur.
 
 Les `Ndk::State` devrons être gérés par des machines d'états, représentés par la classe `Ndk::StateMachine`. 
 
-Pour notre première state, je vais l'appeler ... (oups, je manque d'inspiration, on va dire `FirstState`, mais bien évidemment, vous l'appelez comme vous le voulez, tant que le nom a un sens :slightly_smiling_face:)
+Pour notre première state, je vais l'appeler ... (je sais, c'est un nom très original !) `FirstState`, mais bien évidemment, vous l'appelez comme vous le voulez, tant que le nom a un sens :stuck_out_tongue:)
 
 ``` cpp
 #include <NDK/State.hpp>
 
-class FirstState : public State {
+class FirstState : public State 
+{
 public:
-    void Enter(Ndk::StateMachine &fsm) override;
-    void Leave(Ndk::StateMachine &fsm) override;
-    bool Update(Ndk::StateMachine &fsm, float elapsedTime) override;
+    void Enter(Ndk::StateMachine& fsm) override;
+    void Leave(Ndk::StateMachine& fsm) override;
+    bool Update(Ndk::StateMachine& fsm, float elapsedTime) override;
 };
 ```
 ``` cpp
 #include "FirstState.hpp"
 #include <NDK/StateMachine.hpp>
 
-void FirstState::Enter(Ndk::StateMachine &fsm) {
+void FirstState::Enter(Ndk::StateMachine& fsm) 
+{ 
 }
-void FirstState::Leave(Ndk::StateMachine &fsm) {
+
+void FirstState::Leave(Ndk::StateMachine& fsm) 
+{
 }
-bool FirstState::Update(Ndk::StateMachine &fsm, float elapsedTime) {
+
+bool FirstState::Update(Ndk::StateMachine& fsm, float elapsedTime) 
+{
     return true;
 }
 ```
 
-A priori, rien n'est perturbant dans ce code. Mettez ça dans un fichier .hpp et la définition dans un .cpp et nommez les (dans mon cas, FirstState.hpp et FirstState.cpp).  
-Maintenant, place au StateMachine. Dans son constructeur, il prend un `shared_ptr<Ndk::State>` en paramètre, ce qui nous oblige à dynamiquement allouer la State, et d'avoir au moins une state à disposition.  
+A priori, rien n'est perturbant dans ce code. Mettez ça dans un dossier State, histoire d'être cohérent avec ce que l'on fait. Donnez leurs un nom (dans mon cas, FirstState.hpp et FirstState.cpp).  
+Maintenant, place au StateMachine. Dans son constructeur, il prend un `std::shared_ptr<Ndk::State>` en paramètre, ce qui nous oblige à dynamiquement allouer la première state, et d'en avoir au moins une à disposition.  
 Je suis tranquille, j'ai ma FirstState :stuck_out_tongue: .
 
 ``` cpp
@@ -59,7 +78,10 @@ Je suis tranquille, j'ai ma FirstState :stuck_out_tongue: .
 #include <NDK/StateMachine.hpp>
 #include <NDK/State.hpp>
 
-int main() {
+#include <cstdlib>
+
+int main() 
+{
     Ndk::Application app;
     
     /* quelques initialisations ... */
@@ -67,27 +89,87 @@ int main() {
     // states
     auto firstState{ std::make_shared<FirstState>() };
     Ndk::StateMachine fsm{ firstState };
-    while (app.Run()) {
-        if (!fsm.Update(app.GetUpdateTime())) {
-            /* Gestion d'erreur */
-            return EXIT_SUCCESS;
+    while (app.Run()) 
+    {
+        if (!fsm.Update(app.GetUpdateTime())) 
+        {
+            /* Gestion d'erreur si besoin */
+            return EXIT_FAILURE; /* EXIT_SUCCESS si c'est juste la fin du jeu */
         }
     }
     
     return EXIT_SUCCESS;
 }
 ```
-Dans ce code, on créé d'abords la state, puis on la donne à la machine d'état. Et dans une boucle, on appelle la fonction membre Run() de `Ndk::Application`, rien de surprenant.  
-Ce qui  est plus intéressant de regarder, c'est le `fsm.Update(app.GetUpdateTime())`. On appelle Update() de la machine d'état et en interne, cette fonction, au départ, la première fois, appelle Enter() de la state, puis Update(). Quand vous demandez un changement de state via la fonction `ChangeState(std::shared_ptr<State>)`, elle appelle `Leave()` de l'ancienne state et appelle `Enter()` de la nouvelle.
-
-Et le if, c'est au cas où la state à une erreur, on renvoie false et ça arrête tout, ou juste pour dire que c'est la fin du jeu :slightly_smiling_face: .
-TODO: terminer
+Dans ce code, on créé d'abord la state, puis on la donne à la machine d'état. Et dans une boucle, on appelle la fonction membre Run() de `Ndk::Application`, rien de surprenant.  
+Ce qui  est plus intéressant à observer, c'est le `fsm.Update(app.GetUpdateTime())`. On appelle Update() de la machine d'état et en interne, cette fonction appelle Update() de l'état actuel. Quand vous demandez un changement de state via la fonction `ChangeState(std::shared_ptr<State>)`, elle appelle `Leave()` de l'ancienne state et appelle `Enter()` de la nouvelle. Le premier Enter() de la première state est fait lors de la construction de la machine d'état, et le dernier Leave() est appelé lors de la destruction de celui-ci.
 
 ## Plusieurs states
-TODO: S'y prendre avec plusieurs states
+Dans un jeu un minimum sérieux, vous aurez très rarement (quasiment jamais en fait) qu'une seule state à gérer. A coup sûr, vous aurez 2, 3, 8 ou même 1880 states à gérer (bon, dans ce cas, vous bossez vraiment dans un gros jeu). Il vous faut donc une manière d'en gérer plusieurs. 
 
-## Ressources partagées entre les states
-TODO: Structure contenant les données de states partagées et mis en commun par les states
+En effet, il faut d'abord un contexte, afin que la state ne soit pas perdue. Ce sera le moyen de faire "communiquer" les différents états (= state) entre eux. L'idée du contexte se résume grosso modo à une structure/classe qui contiendra les données principales du jeu, dont les states du jeu si besoin.
+
+Supposons que nous avions créé 3 states (oui, bon, FirstState, SecondState, ThirstState, comme je suis original !) de la même manière que le chapitre précédent, pour stocker ces states, vous pouvez directement les mettre dans la structure de donnée. Pour des raisons de propreté, j'ai tendance à mettre les états dans une sous-structure, mais vous faite comme vous voulez : 
+
+``` cpp
+
+struct StateData 
+{
+    struct GamesStates
+    {
+        FirstState state1; // N'hésitez pas à donner des noms plus clairs
+        SecondState state2;
+        ThirdState state3;
+    } states;
+};
+```
+(dans cette structure `StructData`, vous pouvez également stocker d'autres informations qui seront partagés par plusieurs states, comme les données de personnages, ou autre)
+
+Vous n'êtes pas obligé de définir directement les states dans la structure, vous pouvez passer par des références, ou mêmes des pointeurs intelligents si vous trouvez cela plus souple.
+
+Cette structure sera envoyé (par référence bien évidemment) à toutes les classes filles de Ndk::State (via les constructeurs, une fonction membre, ...)
+
+Ainsi, le code de FirstState devient : 
+``` cpp
+#include "StateData.hpp" 
+#include <NDK/State.hpp>
+#include <functionnal>
+
+class FirstState : public State 
+{
+public:
+    FirstState(StateData& stData);
+    
+    void Enter(Ndk::StateMachine& fsm) override;
+    void Leave(Ndk::StateMachine& fsm) override;
+    bool Update(Ndk::StateMachine& fsm, float elapsedTime) override;
+private: 
+    std::reference_wrapper<StateData> m_stateData; 
+};
+```
+``` cpp
+#include "FirstState.hpp"
+#include <NDK/StateMachine.hpp>
+
+FirstState::FirstState(StateData &stData) : m_stateData{ stData }
+{
+}
+
+void FirstState::Enter(Ndk::StateMachine& fsm) 
+{ 
+}
+
+void FirstState::Leave(Ndk::StateMachine& fsm) 
+{
+}
+
+bool FirstState::Update(Ndk::StateMachine& fsm, float elapsedTime) 
+{
+    return true;
+}
+```
+
+
 
 ## Conclusion
 TODO: Faire la conclusion
