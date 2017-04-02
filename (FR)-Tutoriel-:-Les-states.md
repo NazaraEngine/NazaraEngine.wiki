@@ -28,7 +28,7 @@ Un premier pattern : https://en.wikipedia.org/wiki/State_pattern
 Un deuxième pattern : https://en.wikipedia.org/wiki/Strategy_pattern
 
 ## Code
-On n'aura pas besoin d'implémenter à la main tout ceci, en effet, Nazara nous simplifie la vie, les states sont déjà implémentés. Tout le mécanisme se cache derrière les classes `Ndk::State` (abstraite) et `Ndk::StateMachine`. Vous l'aurez deviné, il faut dériver de `Ndk::State` pour construire nos propres états et définir 3 fonctions virtuelles pures que sont :
+On n'aura pas besoin d'implémenter à la main tout ceci, en effet, Nazara nous simplifie la vie, les states (enfin, les clases et tout le tralala pour crer nos states) sont déjà implémentés. Tout le mécanisme se cache derrière les classes `Ndk::State` (abstraite) et `Ndk::StateMachine`. Vous l'aurez deviné, il faut dériver de `Ndk::State` pour construire nos propres états et définir 3 fonctions virtuelles pures que sont :
 * `bool Update(Ndk::StateMachine& fsm, float elapsedTime)` qui sera appelée à chaque frame. Elle prend comme paramètre une référence sur la machine d'état, et le temps écoulé entre chaque frame (obtenue grâce à `GetUpdateTime()` de `Ndk::Application`). Vous êtes censé retourner `true` afin de signaler que tout s'est bien passé et que l'on peut continuer, ou `false` pour arrêter le programme car une erreur est survenue. Notez que vous pouvez également retourner `false` lorsque c'est la fin de votre jeu. 
 * `void Enter(Ndk::StateMachine& fsm)` il n'est pas impossible qu'une state soit appelée plusieurs fois (le "comment ?" sera expliqué plus bas), et cette fonction s'occupe de remettre l'état dans un état cohérent, elle peut aussi être utilisée pour faire des petites initialisations.   
 NB : N'utilisez pas Enter() pour remplacer le constructeur.
@@ -68,7 +68,7 @@ bool FirstState::Update(Ndk::StateMachine& fsm, float elapsedTime)
 }
 ```
 
-A priori, rien n'est perturbant dans ce code. Mettez ça dans un dossier State, histoire d'être cohérent avec ce que l'on fait. Donnez leurs un nom (dans mon cas, FirstState.hpp et FirstState.cpp).  
+A priori, rien n'est perturbant dans ce code. Mettez ça dans un dossier State, histoire d'être cohérent avec ce que l'on fait. Donnez leurs un nom (dans mon cas, FirstState.hpp et FirstState.cpp, je sais, je suis la personne la plus fantaisiste du monde !).  
 Maintenant, place au StateMachine. Dans son constructeur, il prend un `std::shared_ptr<Ndk::State>` en paramètre, ce qui nous oblige à dynamiquement allouer la première state, et d'en avoir au moins une à disposition.  
 Je suis tranquille, j'ai ma FirstState :stuck_out_tongue: .
 
@@ -102,17 +102,17 @@ int main()
 }
 ```
 Dans ce code, on créé d'abord la state, puis on la donne à la machine d'état. Et dans une boucle, on appelle la fonction membre Run() de `Ndk::Application`, rien de surprenant.  
-Ce qui  est plus intéressant à observer, c'est le `fsm.Update(app.GetUpdateTime())`. On appelle Update() de la machine d'état et en interne, cette fonction appelle Update() de l'état actuel. Quand vous demandez un changement de state via la fonction `ChangeState(std::shared_ptr<State>)`, elle appelle `Leave()` de l'ancienne state et appelle `Enter()` de la nouvelle. Le premier Enter() de la première state est fait lors de la construction de la machine d'état, et le dernier Leave() est appelé lors de la destruction de celui-ci.
+Ce qui  est plus intéressant à observer, c'est le `fsm.Update(app.GetUpdateTime())`. On appelle Update() de la machine d'état et en interne, cette fonction appelle Update() de l'état actuel. Quand vous demandez un changement de state via la fonction `ChangeState(std::shared_ptr<State>)`, elle appelle `Leave()` de l'ancienne state et appelle `Enter()` de la nouvelle.  
+Si vous vous demandez quand est ce que le tout premier Enter() (de la première state) est appelé, c'est fait lors de la construction de la machine d'état. Pour le Leave() de la dernière state, c'est lors de la destruction de la machine.
 
 ## Plusieurs states
 Dans un jeu un minimum sérieux, vous aurez très rarement (quasiment jamais en fait) qu'une seule state à gérer. A coup sûr, vous aurez 2, 3, 8 ou même 1880 states à gérer (bon, dans ce cas, vous bossez vraiment dans un gros jeu). Il vous faut donc une manière d'en gérer plusieurs. 
 
-En effet, il faut d'abord un contexte, afin que la state ne soit pas perdue. Ce sera le moyen de faire "communiquer" les différents états (= state) entre eux. L'idée du contexte se résume grosso modo à une structure/classe qui contiendra les données principales du jeu, dont les states du jeu si besoin.
+En effet, il faut d'abord un contexte, afin que votre jeu (ou pas ?) sache qui il est et où il en est. Ce sera le moyen de faire "communiquer" les différents états (= state) entre eux. L'idée du contexte se résume grosso modo à une structure/classe qui contiendra les données principales du jeu. Si besoin, on peut aussi y mettre les Ndk::State.
 
-Supposons que nous avions créé 3 states (oui, bon, FirstState, SecondState, ThirstState, comme je suis original !) de la même manière que le chapitre précédent, pour stocker ces states, vous pouvez directement les mettre dans la structure de donnée. Pour des raisons de propreté, j'ai tendance à mettre les états dans une sous-structure, mais vous faite comme vous voulez : 
+Supposons que nous avions créé 3 states (oui, bon, FirstState, SecondState, ThirstState, mais vous savez que mon imagination est des plus développés alors ne vous étonnez pas :-° ) de la même manière que la partie précédente, pour stocker ces states, vous pouvez directement les mettre dans la structure de donnée. Pour des raisons de propreté, j'ai tendance à mettre les états dans une sous-structure, mais vous faite comme vous voulez : 
 
 ``` cpp
-
 struct StateData 
 {
     struct GamesStates
@@ -121,6 +121,7 @@ struct StateData
         SecondState state2;
         ThirdState state3;
     } states;
+    
 };
 ```
 (dans cette structure `StructData`, vous pouvez également stocker d'autres informations qui seront partagés par plusieurs states, comme les données de personnages, ou autre)
@@ -169,9 +170,9 @@ bool FirstState::Update(Ndk::StateMachine& fsm, float elapsedTime)
 }
 ```
 
-
+TODO : A finir et corriger
 
 ## Conclusion
-TODO: Faire la conclusion
+TODO : Faire la conclusion
 
 Fait par [Ilearn(32)](https://github.com/Ilearn32)
