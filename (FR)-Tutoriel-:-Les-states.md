@@ -20,7 +20,7 @@ Disons le tout de suite, ces solutions sont loin d'être ne serait-ce que accept
 
 Mais du coup, quelle autre solution propre utiliser ?  
 Ma réponse se trouve ... ici :smile: .  
-J'insiste sur le fait que ce n'est pas forcément la _meilleure_ solution, nonobstant, elle possède des avantages très utiles : elle a le mérite d'être plutôt facile à maintenir, relativement propre, même si elle est un chouïa plus longue à mettre en place que les autres méthodes (immondes), présentés plus haut (sauf si vous aimez le code sale, mais dans ce cas, je n'y peux plus rien pour vous).  
+J'insiste sur le fait que ce n'est pas forcément la _meilleure_ solution, cependant, elle possède des avantages très utiles : elle a le mérite d'être plutôt facile à maintenir, relativement propre, même si elle est un chouïa plus longue à mettre en place que les autres méthodes (immondes), présentés plus haut (sauf si vous aimez le code sale, mais dans ce cas, je n'y peux plus rien pour vous).  
 
 ## Définition
 TODO : expliquer plus clairement qu'en balançant des pages wikipédia
