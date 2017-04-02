@@ -1,16 +1,16 @@
 ## Introduction
-Vous avez avec les précédents tutoriels, appris à créer des objets, à les mouvoir dans l'espace, à les modifier, etc ... ce qui est déjà très bien. Dans ce tuto, on va aborder une autre facette des jeux vidéos, les states (ou états).   
+Vous avez, avec les précédents tutoriels, appris à créer des objets, à les mouvoir dans l'espace, à les modifier, etc ... ce qui est déjà très bien. Dans ce tuto, on va aborder une autre facette des jeux vidéo, les states (ou états).   
 Pour commencer, je vais tout d’abord vous poser une question :
 > Supposons que vous codez un jeu de casse-brique, vous souhaitez y ajouter un menu en plus de la partie, une fois le menu et le jeu codés, comment feriez-vous pour passer de ce menu de départ à la partie de jeu ?
 
 Si vous n'êtes pas inspirés, voyons avec une vision plus "intéressante" pour les amateurs de RPG :
-> Supposons que vous codez un jeu du même style que Zelda : _A Link to the past_, vous vous trouvez dans la ville, et votre personnage emprunte une porte et donc, entre dans une maison, comment feriez-vous pour que d'un coup, on ne voit non plus la ville, mais l’intérieur de la maison ?
+> Supposons que vous codez un jeu du même style que Zelda : _A Link to the past_, vous vous trouvez dans la ville, et votre personnage emprunte une porte et donc, entre dans une maison, comment feriez-vous pour que d'un coup, on ne voie non plus la ville, mais l’intérieur de la maison ?
 
 Parfois, on a des propositions du style : 
 > Faisons des fonctions qui représente chacun de ces endroits    
 
 Ou encore
-> Débrouillons nous avec des if dans la main et en fonction de ça, on dessine   
+> Débrouillons nous avec des if dans le main et en fonction de ça, on dessine   
 
 (Il y en a d'autres, mais on va se contenter de cela)
 
@@ -20,7 +20,7 @@ Disons le tout de suite, ces solutions sont loin d'être ne serait-ce que accept
 
 Mais du coup, quelle autre solution propre utiliser ?  
 Ma réponse se trouve ... ici :smile: .  
-J'insiste sur le fait que ce n'est pas forcément la _meilleure_ solution, cependant, elle possède des avantages très utiles : elle a le mérite d'être plutôt facile à maintenir, relativement propre, même si elle est un chouïa plus longue à mettre en place que les autres méthodes (immondes), présentés plus haut (sauf si vous aimez le code sale, mais dans ce cas, je n'y peux plus rien pour vous).  
+J'insiste sur le fait que ce n'est pas forcément la _meilleure_ solution, cependant, elle possède des avantages très utiles : elle a le mérite d'être plutôt facile à maintenir, relativement propre, même si elle est un chouïa plus longue à mettre en place que les autres méthodes (immondes), présentées plus haut (sauf si vous aimez le code sale, mais dans ce cas, je n'y peux plus rien pour vous).  
 
 ## Définition
 TODO : expliquer plus clairement qu'en balançant des pages wikipédia
@@ -28,7 +28,7 @@ Un premier pattern : https://en.wikipedia.org/wiki/State_pattern
 Un deuxième pattern : https://en.wikipedia.org/wiki/Strategy_pattern
 
 ## Code
-On n'aura pas besoin d'implémenter à la main tout ceci, en effet, Nazara nous simplifie la vie, les states (enfin, les clases et tout le tralala pour crer nos states) sont déjà implémentés. Tout le mécanisme se cache derrière les classes `Ndk::State` (abstraite) et `Ndk::StateMachine`. Vous l'aurez deviné, il faut dériver de `Ndk::State` pour construire nos propres états et définir 3 fonctions virtuelles pures que sont :
+On n'aura pas besoin d'implémenter à la main tout ceci, en effet, Nazara nous simplifie la vie, les states (enfin, les classes et tout le tralala pour créer nos states) sont déjà implémentés. Tout le mécanisme se cache derrière les classes `Ndk::State` (abstraite) et `Ndk::StateMachine`. Vous l'aurez deviné, il faut dériver de `Ndk::State` pour construire nos propres états et définir 3 fonctions virtuelles pures que sont :
 * `bool Update(Ndk::StateMachine& fsm, float elapsedTime)` qui sera appelée à chaque frame. Elle prend comme paramètre une référence sur la machine d'état, et le temps écoulé entre chaque frame (obtenue grâce à `GetUpdateTime()` de `Ndk::Application`). Vous êtes censé retourner `true` afin de signaler que tout s'est bien passé et que l'on peut continuer, ou `false` pour arrêter le programme car une erreur est survenue. Notez que vous pouvez également retourner `false` lorsque c'est la fin de votre jeu. 
 * `void Enter(Ndk::StateMachine& fsm)` il n'est pas impossible qu'une state soit appelée plusieurs fois (le "comment ?" sera expliqué plus bas), et cette fonction s'occupe de remettre l'état dans un état cohérent, elle peut aussi être utilisée pour faire des petites initialisations.   
 NB : N'utilisez pas Enter() pour remplacer le constructeur.
