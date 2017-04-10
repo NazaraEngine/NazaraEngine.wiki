@@ -60,6 +60,6 @@ int main()
 }
 ```
 Lancez le projet grâce au bouton `Débogueur Windows local` et... Mince ça ne fonctionne pas. 😢  
-Pas de panique ! Comme on est sous Windows, il faut copier les `.dll`, qui se trouvent dans le dossier `bin\x64` ou `bin\x86` de Nazara, dans le dossier ou votre exécutable a été créé (chez moi `D:\Documents\Visual Studio 2017\Projects\Tutoriel\x64\Debug`). Un fois que c'est fait, vous pouvez lancer à nouveau le projet et... magie, ça fonctionne ! Enfin... Normalement. 😄
+Pas de panique ! Comme on est sous Windows, il faut copier les `.dll`, qui se trouvent dans le dossier `bin\x64` ou `bin\x86` de Nazara, dans le dossier où votre exécutable a été créé (chez moi `D:\Documents\Visual Studio 2017\Projects\Tutoriel\x64\Debug`). Un fois que c'est fait, vous pouvez lancer à nouveau le projet et... magie, ça fonctionne ! Enfin... Normalement. 😄
 
 Amusez-vous bien avec Nazara ! 
