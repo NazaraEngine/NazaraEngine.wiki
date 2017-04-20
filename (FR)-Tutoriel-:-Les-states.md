@@ -1,3 +1,4 @@
+[Tutoriel obsolète, mise à jour en cours ...]
 ## Introduction
 Vous avez, avec les précédents tutoriels, appris à créer des objets, à les mouvoir dans l'espace, à les modifier, etc ... ce qui est déjà très bien. Dans ce tutoriel, on va aborder une autre facette des jeux vidéo, les states (ou états).   
 Pour commencer, je vais tout d’abord vous poser une question :
