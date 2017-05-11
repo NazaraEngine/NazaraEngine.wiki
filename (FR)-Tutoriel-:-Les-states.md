@@ -21,7 +21,8 @@ Disons le tout de suite, ces solutions sont loin d'être ne serait-ce qu'accepta
 
 > Mais du coup, quelle autre solution propre utiliser ?  
 
-Ma réponse se trouve ... ici. :smile: 
+Ma réponse se trouve ... ici. :smile:
+ 
 J'insiste sur le fait que ce n'est pas forcément la _meilleure_ solution, cependant, elle possède des avantages très utiles : elle a le mérite d'être plutôt facile à maintenir, relativement propre, même si elle est un chouïa plus longue à mettre en place que les autres méthodes (immondes), présentées plus haut (sauf si vous aimez le code sale, mais dans ce cas, je ne peux plus rien pour vous).  
 
 ## Définition
