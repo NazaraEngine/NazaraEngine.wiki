@@ -29,6 +29,7 @@ TODO : expliquer plus clairement qu'en balançant des pages wikipédia
 **A vérifier et à expliquer de façon plus simple svp**
 
 Un **state pattern** est un comportement du patron de conception du logiciel qui implémente _un automate fini_  dans un code orienté-objet. Avec le state patern, _un automate fini_ est implémenté en implémentant chaque état individuel comme une classé dérivée de l'interface **state parttern**, et implémentant chaque transitions d’états en invoquant des méthodes définis par une classe du patron de conception. 
+
 Un premier pattern : https://en.wikipedia.org/wiki/State_pattern
 Un deuxième pattern : https://en.wikipedia.org/wiki/Strategy_pattern
 
