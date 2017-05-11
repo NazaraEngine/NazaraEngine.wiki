@@ -16,15 +16,19 @@ Ou encore :
 (Il y en a d'autres, mais on va se contenter de cela)
 
 Disons le tout de suite, ces solutions sont loin d'être ne serait-ce qu'acceptables : 
-* Les if dans le main pour décider de changement de states (avec le code du déroulement de la state directement dans le main en plus) est une solution à éviter **absolument**. Point de vue évolutivité et maintenabilité, c'est l'un des pires choix possibles : dès que vous voulez changer le comportement d'une state, vous devez modifier les autres. Vous vous en doutez bien qu'à force, le code deviendra un véritable capharnaüm, cauchemardesque à lire et à maintenir :smile: 
-* Fort heureusement, peu de personnes vont penser à utiliser les if, et penseront plutôt aux fonctions, du style Menu(), Game() etc ... et y passer un contexte (une structure StateInfo en paramètre de fonction par exemple). Ce n'est pas une très mauvaise solution, en revanche, il n'est pas impossible que d'un state, vous puissiez en rejoindre plusieurs autres et, lorque cela arrive, si on veut éviter d'appeler directement la fonction représentant le state qui va être appelé dans la fonction de state actuelle (vous savez, problème de pile, tout ça ...), vous auriez assez de mal à implémenter cela de manière simple et efficace (cela dit, rien n'est impossible).
+* Les `if` dans le main pour décider de changement de states (avec le code du déroulement de la state directement dans le main en plus) est une solution à éviter **absolument**. Point de vue évolutivité et maintenabilité, c'est l'un des pires choix possibles : dès que vous voulez changer le comportement d'une state, vous devez modifier les autres. Vous vous en doutez bien qu'à force, le code deviendra un véritable capharnaüm, cauchemardesque à lire et à maintenir :smile: 
+* Fort heureusement, peu de personnes vont penser à utiliser les `if`, et penseront plutôt aux fonctions, du style `Menu()`, `Game()` etc ... et y passer un contexte (une structure `StateInfo` en paramètre de fonction par exemple). Ce n'est pas une très mauvaise solution, en revanche, il n'est pas impossible que d'un state, vous puissiez en rejoindre plusieurs autres et, lorsque cela arrive, si on veut éviter d'appeler directement la fonction représentant le state qui va être appelé dans la fonction de state actuelle (vous savez, problème de pile, tout ça ...), vous auriez assez de mal à implémenter cela de manière simple et efficace (cela dit, rien n'est impossible).
 
-Mais du coup, quelle autre solution propre utiliser ?  
-Ma réponse se trouve ... ici :smile: .  
+> Mais du coup, quelle autre solution propre utiliser ?  
+
+Ma réponse se trouve ... ici. :smile: 
 J'insiste sur le fait que ce n'est pas forcément la _meilleure_ solution, cependant, elle possède des avantages très utiles : elle a le mérite d'être plutôt facile à maintenir, relativement propre, même si elle est un chouïa plus longue à mettre en place que les autres méthodes (immondes), présentées plus haut (sauf si vous aimez le code sale, mais dans ce cas, je ne peux plus rien pour vous).  
 
 ## Définition
 TODO : expliquer plus clairement qu'en balançant des pages wikipédia
+**A vérifier et à expliquer de façon plus simple svp**
+
+Un **state pattern** est un comportement du patron de conception du logiciel qui implémente _un automate fini_  dans un code orienté-objet. Avec le state patern, _un automate fini_ est implémenté en implémentant chaque état individuel comme une classé dérivée de l'interface **state parttern**, et implémentant chaque transitions d’états en invoquant des méthodes définis par une classe du patron de conception. 
 Un premier pattern : https://en.wikipedia.org/wiki/State_pattern
 Un deuxième pattern : https://en.wikipedia.org/wiki/Strategy_pattern
 
