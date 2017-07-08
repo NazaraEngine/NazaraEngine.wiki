@@ -18,7 +18,7 @@ Je vous invite à lire le tutoriel relatif à l'[introduction](https://github.co
 
 La première étape consiste à mettre en place les bases. Nous commencerons par créer un nouveau dossier dénommé, de manière très très surprenante, "Pong" dans le dossier "examples" et effectuerons un copier-coller du "build.lua" de Tut02. Ensuite, nous n'aurons plus qu'à modifier le nom du dit projet et rajouter nos éventuels ".cpp" dans ce fichier de configuration.
 
-Ensuite, créons un fichier "main.cpp" qui contiendra le minimum nécessaire pour notre application. En l'état, nous aurons une [application](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/SDK/include/NDK/Application.hpp) qui propose une simplification de certains points liés à la gestion du moteur. Une [fenêtre](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Renderer/RenderWindow.hpp) pour afficher nos éléments. Un [monde](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/SDK/include/NDK/World.hpp) qui contiendra nos entités (la balle et les deux raquettes, ...) et qui propose un paradigme lié à aux systèmes à composantes d'entités, très utile dans la conception et la réalisation de jeux vidéo. Ainsi qu'une [caméra](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/SDK/include/NDK/Components/CameraComponent.hpp) pour filmer nos éléments.
+Ensuite, créons un fichier "main.cpp" qui contiendra le minimum nécessaire pour notre application. En l'état, nous aurons une [application](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/SDK/include/NDK/Application.hpp) qui propose une simplification de certains points liés à la gestion du moteur. Une [fenêtre](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Renderer/RenderWindow.hpp) pour afficher nos éléments. Un [monde](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/SDK/include/NDK/World.hpp) qui contiendra nos entités (la balle et les deux raquettes, ...) et qui propose un paradigme lié aux systèmes à composantes d'entités, très utile dans la conception et la réalisation de jeux vidéo. Ainsi qu'une [caméra](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/SDK/include/NDK/Components/CameraComponent.hpp) pour filmer nos éléments.
 
 ```cpp
 #include <NDK/Application.hpp>
@@ -67,7 +67,7 @@ Après avoir compilé ce code, vous devriez voir apparaître une fenêtre toute 
 
 ## Une question d'état
 
-Il est rare qu'un jeu ne soit composé que d'un seul état. On a souvent une bande annonce de la part des éditeurs, des menus, des cinématiques, ... Toutes ces choses représentent un état dans lequel notre jeu se situe et qui implique des règles intrinsèques. Pour de plus amples informations, vous pouvez consuler le tutoriel sur les [états](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel-:-Les-states).
+Il est rare qu'un jeu ne soit composé que d'un seul état. On a souvent une bande annonce de la part des éditeurs, des menus, des cinématiques, ... Toutes ces choses représentent un état dans lequel notre jeu se situe et qui implique des règles intrinsèques. Pour de plus amples informations, vous pouvez consulter le tutoriel sur les [états](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel-:-Les-states).
 
 Ici, nous allons juste avoir besoin d'un seul état: "GameState" qui représentera notre pong. On peut donc remplacer notre boucle principale par ceci:
 
