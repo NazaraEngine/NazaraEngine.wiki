@@ -76,14 +76,10 @@ Ici, nous allons juste avoir besoin d'un seul état: "GameState" qui représente
 	Ndk::StateMachine fsm(std::make_shared<GameState>(world, window));
 
 	// We make it run
-	Nz::Clock elapsedTimeClock;
 	while (app.Run())
 	{
-		float elapsedTime(elapsedTimeClock.GetSeconds());
-		elapsedTimeClock.Restart();
-
 		// We update the state machine which will ensure that our states are updated
-		if (!fsm.Update(elapsedTime))
+		if (!fsm.Update(app.GetUpdateTime()))
 		{
 			NazaraError("Failed to update state machine.");
 			return EXIT_FAILURE;
@@ -120,12 +116,13 @@ class GameState : public Ndk::State
 		bool Update(Ndk::StateMachine& fsm, float elapsedTime) override;
 
 	private:
+		// Helper function to create our different entities
 		Ndk::EntityHandle CreateEntity(Ndk::World& world, const Nz::Vector2f& position, const Nz::String& imageName);
 
 		Ndk::EntityHandle m_ball;
 		Ndk::EntityHandle m_leftPad;
 		Ndk::EntityHandle m_rightPad;
-		Nz::Vector2f m_windowSize;
+		const Nz::Vector2f m_windowSize;
 };
 
 #endif // NAZARA_EXAMPLES_DEMOPONG_GAMESTATE_HPP
@@ -149,8 +146,8 @@ m_windowSize(window.GetSize())
 {
 	// We create our entities at their respective positions, ball is centered and pads are set to left and right
 	m_ball = CreateEntity(world, m_windowSize / 2.f - BALL_SIZE / 2.f, "Ball");
-	m_leftPad = CreateEntity(world, Nz::Vector2f(0.f, windowSize.y / 2.f - PAD_SIZE.y / 2.f), "Pad");
-	m_rightPad = CreateEntity(world, Nz::Vector2f(windowSize.x - PAD_SIZE.x, windowSize.y / 2.f - PAD_SIZE.y / 2.f), "Pad");
+	m_leftPad = CreateEntity(world, Nz::Vector2f(0.f, m_windowSize.y / 2.f - PAD_SIZE.y / 2.f), "Pad");
+	m_rightPad = CreateEntity(world, Nz::Vector2f(m_windowSize.x - PAD_SIZE.x, m_windowSize.y / 2.f - PAD_SIZE.y / 2.f), "Pad");
 }
 
 void GameState::Enter(Ndk::StateMachine& fsm)
@@ -173,6 +170,7 @@ Ndk::EntityHandle GameState::CreateEntity(Ndk::World& world, const Nz::Vector2f&
 	// We set the position (which is part of the node component, like the rotation or the scale)
 	Ndk::NodeComponent& nodeComponent = entity->AddComponent<Ndk::NodeComponent>();
 	nodeComponent.SetPosition(position);
+
 	// We want to represent our entity
 	Ndk::GraphicsComponent& graphicsComponent = entity->AddComponent<Ndk::GraphicsComponent>();
 	// So we create a sprite, which is a simple 2D element (like a rectangle)
@@ -197,7 +195,7 @@ Vous devriez être en mesure de voir une fenêtre noire sur laquelle se trouve u
 
 ## Physique
 
-Pour le moment, rien ne bouge, c'est un peu triste. Nous allons tout d'abord modifier la création de nos entités afin d'y inclure cette notion. Il faut d'abord se donner des identifiants pour chaque catégorie d'entités (balle, raquette et "mur"), afin de les traiter d'un même lot d'un point de vue physique, et que l'on nommera "X_COLLISION_ID" et qui auront pour valeur un entier (choisi au hasard). Brièvement, il suffit de rajouter deux composantes à notre entité afin d'y inclure les notions de physiques ([CollisionComponent2D](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/SDK/include/NDK/Components/CollisionComponent2D.hpp) pour la partie statique et [PhysicsComponent2D](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/SDK/include/NDK/Components/PhysicsComponent2D.hpp) pour celle dynamique). 
+Pour le moment, rien ne bouge, c'est un peu triste. Nous allons tout d'abord modifier la création de nos entités afin d'y inclure cette notion. Il faut d'abord se donner des identifiants pour chaque catégorie d'entités (balle, raquette et bord), afin de les traiter d'un même lot d'un point de vue physique, et que l'on nommera "X_COLLISION_ID" et qui auront pour valeur un entier (choisi au hasard). Brièvement, il suffit de rajouter deux composantes à notre entité afin d'y inclure les notions de physiques ([CollisionComponent2D](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/SDK/include/NDK/Components/CollisionComponent2D.hpp) pour la partie statique et [PhysicsComponent2D](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/SDK/include/NDK/Components/PhysicsComponent2D.hpp) pour celle dynamique). 
 
 ```cpp
 Ndk::EntityHandle GameState::CreateBaseEntity(Ndk::World& world, const Nz::Vector2f& position)
@@ -211,6 +209,7 @@ Ndk::EntityHandle GameState::CreateBaseEntity(Ndk::World& world, const Nz::Vecto
 Ndk::EntityHandle GameState::CreateEntity(Ndk::World& world, const Nz::Vector2f& position, const Nz::String& name)
 {
 	Ndk::EntityHandle entity = CreateBaseEntity(world, position);
+
 	Ndk::GraphicsComponent& graphicsComponent = entity->AddComponent<Ndk::GraphicsComponent>();
 	Nz::SpriteRef sprite = Nz::Sprite::New();
 	// We define a collision box for our entities
@@ -232,6 +231,7 @@ Ndk::EntityHandle GameState::CreateEntity(Ndk::World& world, const Nz::Vector2f&
 		collision->SetCollisionId(BALL_COLLISION_ID);
 	}
 	graphicsComponent.Attach(sprite);
+
 	// We add the component of collision, which represents something immobile but which interacts in the world
 	// Typically, the ground, the walls, or the things like that
 	entity->AddComponent<Ndk::CollisionComponent2D>(collision);
@@ -283,7 +283,7 @@ void GameState::AddBorders(Ndk::World& world)
 }
 ```
 
-Maintenant que nous avons tous nos éléments en place, il suffit de relier une collision entre notre balle et les bords de but à la fonction pour réinitialiser la balle.
+Maintenant que nous avons tous nos éléments en place, il suffit de relier une collision entre notre balle et les bords de but à la fonction pour réinitialiser la balle. Ainsi que de faire rebondir la balle lorsqu'elle rencontre une des raquettes.
 
 ```cpp
 // Called from constructor
@@ -296,7 +296,7 @@ void GameState::AddCallbacks(Ndk::World& world)
 	Nz::PhysWorld2D::Callback callbackBallBorder;
 	callbackBallBorder.userdata = this;
 	// When collision is done, we reset the ball
-	callbackBallBorder.postSolveCallback = [](Nz::PhysWorld2D& w, Nz::RigidBody2D& bodyA, Nz::RigidBody2D& bodyB, void* userdata) -> void {
+	callbackBallBorder.postSolveCallback = [](Nz::PhysWorld2D& w, Nz::RigidBody2D& ball, Nz::RigidBody2D& border, void* userdata) -> void {
 		GameState* self = static_cast<GameState*>(userdata);
 		self->ResetBall();
 	};
@@ -305,21 +305,21 @@ void GameState::AddCallbacks(Ndk::World& world)
 	// We add another callback to make bounce the ball on the pad
 	Nz::PhysWorld2D::Callback callbackBallPad;
 	callbackBallPad.userdata = this;
-	callbackBallPad.postSolveCallback = [](Nz::PhysWorld2D& w, Nz::RigidBody2D& bodyA, Nz::RigidBody2D& bodyB, void* userdata) -> void {
-		Nz::Vector2f resultingVelocity = bodyA.GetVelocity();
-		if (bodyA.GetPosition().x < bodyB.GetPosition().x)
-			resultingVeloity.x = -30.f;
+	callbackBallPad.postSolveCallback = [](Nz::PhysWorld2D& w, Nz::RigidBody2D& ball, Nz::RigidBody2D& pad, void* userdata) -> void {
+		Nz::Vector2f resultingVelocity = ball.GetVelocity();
+		if (ball.GetPosition().x < pad.GetPosition().x)
+			resultingVelocity.x = -30.f;
 		else
 			resultingVelocity.x = 30.f;
-		bodyA.SetVelocity(resultingVelocity.Normalize() * 50.f);
+		ball.SetVelocity(pad.Normalize() * 50.f);
 	};
-	world.RegisterCallbacks(s_ballCollisionId, s_padCollisionId, callbackBallPad);
+	physWorld.RegisterCallbacks(BALL_COLLISION_ID, PAD_COLLISION_ID, callbackBallPad);
 }
 ```
 
 ## Contrôle
 
-Tout fonctionne pour le moment, mais ce n'est toujours pas un jeu. En effet, on ne peut tout simplement pas y jouer puisque nous ne pouvons contrôler les raquettes ! Pour remédier à ce problème, rien de plus simple. Il suffit de relier les pressions des touches à un déplacement en les récupérant directement depuis la fenêtre par le biais de l'[EventHandler](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Utility/EventHandler.hpp). Deux manières sont possibles pour récupérer les interactions de l'utilisateur: soit [directement](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel-:-les-d%C3%A9placements-au-clavier-%5B2D%5D) soit de manière plus avancée par l'[EventHandler](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel:-%5B02%5D-Gestion-des-%C3%A9v%C3%A9nements).
+Tout fonctionne pour le moment, mais ce n'est toujours pas un jeu. En effet, on ne peut tout simplement pas y jouer puisque nous ne pouvons contrôler les raquettes ! Pour remédier à ce problème, rien de plus simple. Il suffit de relier les pressions des touches à un déplacement en les récupérant directement depuis la fenêtre par le biais de l'[EventHandler](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Utility/EventHandler.hpp). Deux manières sont possibles pour récupérer les interactions de l'utilisateur: soit [directement](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel-:-les-d%C3%A9placements-au-clavier-%5B2D%5D) soit de manière plus avancée par l'[EventHandler](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel:-%5B02%5D-Gestion-des-%C3%A9v%C3%A9nements). Ici, nous privilégions la seconde approche qui propose davantage de fonctionnalités.
 
 ```cpp
 // Called from constructor
@@ -335,6 +335,7 @@ void GameState::AddKeyboard(Nz::RenderWindow& window)
 			physicsComponent2D.SetVelocity(Nz::Vector2f(0.f, -velocity));
 		else if (e.code == Nz::Keyboard::Down)
 			physicsComponent2D.SetVelocity(Nz::Vector2f(0.f, velocity));
+
 		// Player two got Z and S keys
 		if (e.code == Nz::Keyboard::Z)
 			physicsComponent2D.SetVelocity(Nz::Vector2f(0.f, -velocity));
