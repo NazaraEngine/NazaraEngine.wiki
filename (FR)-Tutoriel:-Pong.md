@@ -109,7 +109,7 @@ Maintenant, demandons-nous ce que contiendra cet état. Le plus logique serait c
 class GameState : public Ndk::State
 {
 	public:
-		GameState(Ndk::World& world, const Nz::RenderWindow& window);
+		GameState(Ndk::World& world, Nz::RenderWindow& window);
 
 		void Enter(Ndk::StateMachine& fsm) override;
 
@@ -142,7 +142,7 @@ La définition de cette classe est un peu plus technique, nous donnerons le code
 const Nz::Vector2f PAD_SIZE = Nz::Vector2f(10.f, 40.f);
 const Nz::Vector2f BALL_SIZE = Nz::Vector2f(10.f, 10.f);
 
-GameState::GameState(Ndk::World& world, const Nz::RenderWindow& window) :
+GameState::GameState(Ndk::World& world, Nz::RenderWindow& window) :
 State(),
 m_windowSize(window.GetSize())
 {
@@ -328,19 +328,20 @@ void GameState::AddKeyboard(Nz::RenderWindow& window)
 	Nz::EventHandler& eventHandler = window.GetEventHandler();
 	eventHandler.OnKeyPressed.Connect([this](const Nz::EventHandler*, const Nz::WindowEvent::KeyEvent& e)
 	{
-		Ndk::PhysicsComponent2D& physicsComponent2D = m_rightPad->GetComponent<Ndk::PhysicsComponent2D>();
+		Ndk::PhysicsComponent2D& rightPad= m_rightPad->GetComponent<Ndk::PhysicsComponent2D>();
 		float velocity = 100.f;
 		// Player one got Up and Down keys
 		if (e.code == Nz::Keyboard::Up)
-			physicsComponent2D.SetVelocity(Nz::Vector2f(0.f, -velocity));
+			rightPad.SetVelocity(Nz::Vector2f(0.f, -velocity));
 		else if (e.code == Nz::Keyboard::Down)
-			physicsComponent2D.SetVelocity(Nz::Vector2f(0.f, velocity));
+			rightPad.SetVelocity(Nz::Vector2f(0.f, velocity));
 
 		// Player two got Z and S keys
+		Ndk::PhysicsComponent2D& leftPad = m_leftPad->GetComponent<Ndk::PhysicsComponent2D>();
 		if (e.code == Nz::Keyboard::Z)
-			physicsComponent2D.SetVelocity(Nz::Vector2f(0.f, -velocity));
+			leftPad.SetVelocity(Nz::Vector2f(0.f, -velocity));
 		else if (e.code == Nz::Keyboard::S)
-			physicsComponent2D.SetVelocity(Nz::Vector2f(0.f, velocity));
+			leftPad.SetVelocity(Nz::Vector2f(0.f, velocity));
     });
 }
 ```
