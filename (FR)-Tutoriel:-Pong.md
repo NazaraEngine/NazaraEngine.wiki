@@ -42,6 +42,8 @@ int main()
 
 	// We add the world which will handle the entities
 	Ndk::World& world = app.AddWorld();
+	// To render in 2D mode
+	world.GetSystem<Ndk::RenderSystem>().SetGlobalUp(Nz::Vector3f::Down());
 
 	// We create our 2D camera which will render in our window
 	Ndk::EntityHandle camera(world.CreateEntity());
@@ -294,11 +296,9 @@ void GameState::AddCallbacks(Ndk::World& world)
 
 	// We add a callback to the physical motor between the ball and the borders
 	Nz::PhysWorld2D::Callback callbackBallBorder;
-	callbackBallBorder.userdata = this;
 	// When collision is done, we reset the ball
-	callbackBallBorder.postSolveCallback = [](Nz::PhysWorld2D& w, Nz::RigidBody2D& ball, Nz::RigidBody2D& border, void* userdata) -> void {
-		GameState* self = static_cast<GameState*>(userdata);
-		self->ResetBall();
+	callbackBallBorder.postSolveCallback = [this](Nz::PhysWorld2D& w, Nz::RigidBody2D& ball, Nz::RigidBody2D& border, void* userdata) -> void {
+		ResetBall();
 	};
 	physWorld.RegisterCallbacks(BALL_COLLISION_ID, BORDER_COLLISION_ID, callbackBallBorder);
 
@@ -311,7 +311,7 @@ void GameState::AddCallbacks(Ndk::World& world)
 			resultingVelocity.x = -30.f;
 		else
 			resultingVelocity.x = 30.f;
-		ball.SetVelocity(pad.Normalize() * 50.f);
+		ball.SetVelocity(resultingVelocity);
 	};
 	physWorld.RegisterCallbacks(BALL_COLLISION_ID, PAD_COLLISION_ID, callbackBallPad);
 }
