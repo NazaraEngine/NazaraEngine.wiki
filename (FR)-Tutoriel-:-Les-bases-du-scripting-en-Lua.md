@@ -51,7 +51,7 @@ if (!lua.Execute("print(\"Hello World!\")")) // Directement depuis le C++
 Je pense que le code est assez explicite : l'instance Lua est crée, puis on charge de différentes manières le script. Si jamais il y a un problème, on affiche un message indiquant l'erreur (`GetLastError()`).
 
 ## Lire une variable Lua
-Il faut tout d'abords savoir que pour accéder (ou créer) à une variable Lua, il faut la "push", c'est-à-dire empiler, pour la mettre au sommet de la pile. Après ça, pout ne pas la mettre dans un état incohérent, il ne faut surtout pas oublier de "pop" la variable hormis dans les cas où une fonction de l'instance appelé le fait pour vous.
+Il faut tout d'abord savoir que pour accéder à (ou créer) une variable Lua, il faut la "push", c'est-à-dire empiler, pour la mettre au sommet de la pile. Après ça, pout ne pas la mettre dans un état incohérent, il ne faut surtout pas oublier de "pop" la variable hormis dans les cas où une fonction de l'instance appelé le fait pour vous.
 
 La fonction qui permet d'empiler une variable est [`GetGlobal`](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Lua/LuaInstance.hpp#L94)
 ```cpp
