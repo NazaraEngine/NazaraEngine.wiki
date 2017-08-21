@@ -46,3 +46,56 @@ Une dernière chose: Si vous désirez mélanger un rendu 3D et 2D, vous aurez é
 ```c++
 	renderSystem.SetDefaultBackground(nullptr);
 ```
+
+### Instancier des widgets
+
+Code de base:
+```c++
+#include <NDK/World.hpp>
+#include <NDK/Components.hpp>
+#include <NDK/Systems.hpp>
+#include <NDK/Widgets.hpp>
+#include <NDK/Canvas.hpp>
+#include <Nazara/Renderer/RenderWindow.hpp>
+#include <NDK/Application.hpp>
+#include <cstdlib>
+#include <iostream>
+
+int main(int argc, char* argv[])
+{
+	Ndk::Application application(argc, argv);
+
+	Nz::RenderWindow& mainWindow = application.AddWindow<Nz::RenderWindow>();
+	mainWindow.Create(Nz::VideoMode(800, 600, 32), "Test");
+	mainWindow.EnableVerticalSync(true);
+
+	Ndk::World& world = application.AddWorld();
+	world.GetSystem<Ndk::RenderSystem>().SetGlobalUp(Nz::Vector3f::Down());
+
+	Ndk::EntityHandle viewEntity = world.CreateEntity();
+	viewEntity->AddComponent<Ndk::NodeComponent>();
+
+	Ndk::CameraComponent& viewer = viewEntity->AddComponent<Ndk::CameraComponent>();
+	viewer.SetTarget(&mainWindow);
+	viewer.SetProjectionType(Nz::ProjectionType_Orthogonal);
+
+	while (application.Run())
+	{
+		mainWindow.Display();
+	}
+
+	return EXIT_SUCCESS;
+}```
+
+Pour ajouter un canvas et le redimensionner à la fenêtre:
+
+```c++
+	Ndk::Canvas canvas { world.CreateHandle(), mainWindow.GetEventHandler(), mainWindow.GetCursorController().CreateHandle() };
+	canvas.SetSize({ static_cast<float>(mainWindow.GetSize().x), static_cast<float>(mainWindow.GetSize().y) });```
+
+Pour ajouter un CheckboxWidget:
+
+```c++
+	Ndk::CheckboxWidget* c = canvas.Add<Ndk::CheckboxWidget>();
+	c->UpdateText(Nz::SimpleTextDrawer::Draw("Checkbox", 25));
+	c->Move(0.f, 75.f);```
