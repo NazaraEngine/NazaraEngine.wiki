@@ -85,17 +85,20 @@ int main(int argc, char* argv[])
 	}
 
 	return EXIT_SUCCESS;
-}```
+}
+```
 
 Pour ajouter un canvas et le redimensionner à la fenêtre:
 
 ```c++
 	Ndk::Canvas canvas { world.CreateHandle(), mainWindow.GetEventHandler(), mainWindow.GetCursorController().CreateHandle() };
-	canvas.SetSize({ static_cast<float>(mainWindow.GetSize().x), static_cast<float>(mainWindow.GetSize().y) });```
+	canvas.SetSize({ static_cast<float>(mainWindow.GetSize().x), static_cast<float>(mainWindow.GetSize().y) });
+```
 
 Pour ajouter un CheckboxWidget:
 
 ```c++
 	Ndk::CheckboxWidget* c = canvas.Add<Ndk::CheckboxWidget>();
 	c->UpdateText(Nz::SimpleTextDrawer::Draw("Checkbox", 25));
-	c->Move(0.f, 75.f);```
+	c->Move(0.f, 75.f);
+```
