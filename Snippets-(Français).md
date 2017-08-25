@@ -11,6 +11,16 @@ Cette page regroupe un ensemble de [snippets](https://fr.wikipedia.org/wiki/Snip
 	mat->SetSrcBlend(Nz::BlendFunc_SrcAlpha);
 	mat->EnableDepthWrite(false); // Pas obligatoire mais conseillé
 ```
+Un code plus court est
+```c++
+Nz::MaterialRef mat = Nz::Material::New();
+mat->Configure("Transluscent2D");
+```
+ou encore
+```c++
+Nz::MaterialRef mat = Nz::Material::New("Transluscent2D");
+```
+Ces trois codes font la même chose mais les deux derniers utilisent les [Pipelines](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/8ed3f525b40dfd08dd5fc8b20c031336d05b386e/src/Nazara/Graphics/MaterialPipeline.cpp#L148)
 
 Ce paramétrage permet d'activer le Blending (mélange de couleurs), ce mélange est géré par les paramètres SrcBlend et DstBlend du matériau qui contrôlent la "Blend Equation".
 
