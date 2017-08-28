@@ -162,7 +162,7 @@ void GameState::Leave(Ndk::StateMachine& fsm)
 
 bool GameState::Update(Ndk::StateMachine& fsm, float elapsedTime)
 {
-    return true;
+	return true;
 }
 
 Ndk::EntityHandle GameState::CreateEntity(Ndk::World& world, const Nz::Vector2f& position, const Nz::String& name)
@@ -237,7 +237,7 @@ Ndk::EntityHandle GameState::CreateEntity(Ndk::World& world, const Nz::Vector2f&
 	// We add the component of collision, which represents something immobile but which interacts in the world
 	// Typically, the ground, the walls, or the things like that
 	entity->AddComponent<Ndk::CollisionComponent2D>(collision);
-	// But we also a component of physics, which implies that it will not be immobile during the whole time
+	// But we also add a component of physics, which implies that it will not be immobile during the whole time
 	entity->AddComponent<Ndk::PhysicsComponent2D>();
 	return entity;
 }
@@ -246,6 +246,7 @@ Ndk::EntityHandle GameState::CreateEntity(Ndk::World& world, const Nz::Vector2f&
 Il va également être utile de définir une petite fonction pour remettre la balle en position lorsqu'elle quitte le terrain et qui sera également appellée au début, afin de lancer le jeu. Elle s'occupe également de donner une direction initiale à la balle lors de la remise en jeu.
 
 ```cpp
+// Called from constructor
 void GameState::ResetBall()
 {
 	Ndk::PhysicsComponent2D& physicsComponent2D = m_ball->GetComponent<Ndk::PhysicsComponent2D>();
@@ -302,15 +303,20 @@ void GameState::AddCallbacks(Ndk::World& world)
 	};
 	physWorld.RegisterCallbacks(BALL_COLLISION_ID, BORDER_COLLISION_ID, callbackBallBorder);
 
+	static Nz::Vector2f originalVelocity;
+
 	// We add another callback to make bounce the ball on the pad
 	Nz::PhysWorld2D::Callback callbackBallPad;
-	callbackBallPad.userdata = this;
+	callbackBallPad.preSolveCallback = [](Nz::PhysWorld2D& w, Nz::RigidBody2D& ball, Nz::RigidBody2D& pad, void* userdata) -> bool {
+		originalVelocity = ball.GetVelocity();
+		return true;
+	};
 	callbackBallPad.postSolveCallback = [](Nz::PhysWorld2D& w, Nz::RigidBody2D& ball, Nz::RigidBody2D& pad, void* userdata) -> void {
-		Nz::Vector2f resultingVelocity = ball.GetVelocity();
+		Nz::Vector2f resultingVelocity = originalVelocity;
 		if (ball.GetPosition().x < pad.GetPosition().x)
-			resultingVelocity.x = -30.f;
+			resultingVelocity.x = -resultingVelocity.x;
 		else
-			resultingVelocity.x = 30.f;
+			resultingVelocity.x = resultingVelocity.x;
 		ball.SetVelocity(resultingVelocity);
 	};
 	physWorld.RegisterCallbacks(BALL_COLLISION_ID, PAD_COLLISION_ID, callbackBallPad);
@@ -342,7 +348,7 @@ void GameState::AddKeyboard(Nz::RenderWindow& window)
 			leftPad.SetVelocity(Nz::Vector2f(0.f, -velocity));
 		else if (e.code == Nz::Keyboard::S)
 			leftPad.SetVelocity(Nz::Vector2f(0.f, velocity));
-    });
+	});
 }
 ```
 
