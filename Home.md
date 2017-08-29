@@ -8,7 +8,10 @@ Also, don't hesitate to look the Nazara Engine Documentation [here](https://naza
 
 ### English tutorials
 
-Tutorials by examples:
+Basic tutorials:
+- (void)
+
+Others tutorials:
 - [Pong Tutorial](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/Pong-Tutorial)  
 
 ### French tutorials
