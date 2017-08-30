@@ -177,7 +177,7 @@ MySystem::MySystem()
     SetUpdateRate(10.f);
 }
 ```
-La première fonctions, `Requires` va filtrer les entités qui vont être données au système  
+La première fonction, `Requires` va filtrer les entités qui vont être données au système  
 La deuxième fonction `SetUpdateOrder` va faire en sorte que la fonction OnUpdate du système soit appelée après celle d'un autre système  
 Et la dernière fonction `SetUpdateRate` mets _l'update rate_ du système à 10.f: La fonction OnUpdate sera appelée 10 fois par seconde  
   
