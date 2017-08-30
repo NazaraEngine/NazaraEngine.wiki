@@ -112,3 +112,86 @@ Pour ajouter un CheckboxWidget:
 	c->UpdateText(Nz::SimpleTextDrawer::Draw("Checkbox", 25));
 	c->Move(0.f, 75.f);
 ```
+
+### Créer un composant
+
+Il faut évidemment inclure `<NDK/Component.hpp>` et faire hériter le composant de cette classe:
+
+```c++
+#include <NDK/Component.hpp>
+
+struct MyComponent : public Ndk::Component<MyComponent>
+{
+    
+};
+```
+
+Nazara gère les composants via un index unique:
+
+```c++
+#include <NDK/Component.hpp>
+
+struct MyComponent : public Ndk::Component<MyComponent>
+{
+    static Ndk::ComponentIndex componentIndex;
+};
+```
+
+Il faut initialiser le componentIndex (sans lui donner une valeur !) dans un fichier .cpp
+
+```c++
+Ndk::ComponentIndex MyComponent::componentIndex;
+```
+
+Et enfin, il faut initialiser le composant avec `Ndk::InitializeComponent`, mettez un nom unique (de 10 caractères maximum, il y'a un static_assert donc vous le saurez à la compilation si le nom est trop long):
+
+```c++
+Ndk::InitializeComponent<MyComponent>("mycomp");
+```
+
+### Créer un système
+
+La création de système est similaire la création de composant
+
+```c++
+#include <NDK/System.hpp>
+
+class MySystem : public Ndk::System<MySystem>
+{
+public:
+    MySystem();
+    ~MySystem() = default;
+
+    static Ndk::SystemIndex systemIndex;
+
+private:
+    void OnUpdate(float elapsed) override;
+};
+```
+Dans le constructeur de MySystem on trouve des fonctions comme celles ci:
+```c++
+MySystem::MySystem()
+{
+    Requires<PathComponent, PositionComponent, MoveComponent>();
+    SetUpdateOrder(5);
+    SetUpdateRate(10.f);
+}
+```
+La première fonctions, `Requires` va filtrer les entités qui vont être données au système  
+La deuxième fonction `SetUpdateOrder` va faire en sorte que la fonction OnUpdate du système soit appelée après celle d'un autre système  
+Et la dernière fonction `SetUpdateRate` mets _l'update rate_ du système à 10.f: La fonction OnUpdate sera appelée 10 fois par seconde  
+  
+Un code de base pour `OnUpdate`:
+```c++
+void MySystem::OnUpdate(float elapsed)
+{
+    for (auto& e : GetEntities())
+    {
+        //...
+    }
+}
+```
+Pour initialiser un système, on a cette fois pas besoin de nom:
+```c++
+Ndk::InitializeSystem<MySystem>();
+```
