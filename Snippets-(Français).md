@@ -14,11 +14,11 @@ Cette page regroupe un ensemble de [snippets](https://fr.wikipedia.org/wiki/Snip
 Un code plus court est
 ```c++
 Nz::MaterialRef mat = Nz::Material::New();
-mat->Configure("Transluscent2D");
+mat->Configure("Translucent2D");
 ```
 ou encore
 ```c++
-Nz::MaterialRef mat = Nz::Material::New("Transluscent2D");
+Nz::MaterialRef mat = Nz::Material::New("Translucent2D");
 ```
 Ces trois codes font la même chose mais les deux derniers utilisent les [Pipelines](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/8ed3f525b40dfd08dd5fc8b20c031336d05b386e/src/Nazara/Graphics/MaterialPipeline.cpp#L148)
 
