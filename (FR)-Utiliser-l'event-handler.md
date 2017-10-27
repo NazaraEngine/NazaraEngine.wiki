@@ -1,6 +1,8 @@
+Note: Ce tutoriel n'est pas très complet, le [tutoriel 02](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel:-%5B02%5D-Gestion-des-%C3%A9v%C3%A9nements) explique tout en détail
+
 ### Pré-requis
 
-- Une version suffisamment récente de Nazara  
+- Une version suffisamment récente de Nazara (la 0.3 suffira, mais n'hésitez pas à utiliser la dernière version)  
 - De bonnes bases avec (il est préférable de consulter les autres tutoriels avant celui ci)
 
 ### C'est parti !
