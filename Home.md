@@ -11,7 +11,7 @@ Also, don't hesitate to look the Nazara Engine Documentation [here](https://naza
 Basic tutorials:
 - (void)
 
-Others tutorials:
+Other tutorials:
 - [Pong Tutorial](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/Pong-Tutorial)  
 
 ### French tutorials
@@ -22,7 +22,7 @@ Basic tutorials:
 - [01: Hello World](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel:-%5B01%5D-Hello-World)
 - [02: Gestion des évènements](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel:-%5B02%5D-Gestion-des-%C3%A9v%C3%A9nements)
 
-Others tutorials:
+Other tutorials:
 - [Configuration d'un projet avec Visual Studio](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Configuration-d'un-projet-avec-Visual-Studio)
 - [Utiliser le moteur](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Utiliser-le-moteur) (en rédaction)
 - [Les Sprites](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel-:-les-Sprites-(d%C3%A9butant)---%5B2D%5D)
