@@ -16,6 +16,7 @@ Nazara est divisé en différents modules, chacun exposant un set différent de 
 * Module de scripting Lua (NazaraLua)
 * Module réseau (NazaraNetwork)
 * Module de bruits mathématiques (NazaraNoise)
+* Module physique 2D (NazaraPhysics2D)
 * Module physique 3D (NazaraPhysics3D)
 * Module utilitaire (NazaraUtility)
 * Module de rendu OpenGL (NazaraRenderer)
