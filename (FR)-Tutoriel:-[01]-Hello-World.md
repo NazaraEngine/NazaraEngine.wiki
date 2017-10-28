@@ -312,7 +312,8 @@ Rajoutez ce dernier bout de code avant la boucle :
 
 ```c++
     Nz::Boxf textBox = graphicsComponent.GetBoundingVolume().aabb;
-    nodeComponent.SetPosition(mainWindow.GetWidth() / 2 - textBox.width / 2, mainWindow.GetHeight() / 2 - textBox.height / 2);
+    Nz::Vector2ui windowSize = mainWindow.GetSize();
+    nodeComponent.SetPosition(windowSize.x / 2 - textBox.width / 2, windowSize.y / 2 - textBox.height / 2);
 ```
 
 Ce qu'il fait est clair, nous récupérons l'AABB du composant graphique de notre entité, c'est-à-dire la 'boite' qui englobe tout ce que nous affichons. Nous nous servons ensuite des dimensions de notre texte et de la fenêtre pour positionner le texte exactement au centre de celle-ci.
@@ -360,7 +361,8 @@ int main()
     graphicsComponent.Attach(textSprite);
 
     Nz::Boxf textBox = graphicsComponent.GetBoundingVolume().aabb;
-    nodeComponent.SetPosition(mainWindow.GetWidth() / 2 - textBox.width / 2, mainWindow.GetHeight() / 2 - textBox.height / 2);
+    Nz::Vector2ui windowSize = mainWindow.GetSize();
+    nodeComponent.SetPosition(windowSize.x / 2 - textBox.width / 2, windowSize.y / 2 - textBox.height / 2);
 
     while (application.Run())
     {
