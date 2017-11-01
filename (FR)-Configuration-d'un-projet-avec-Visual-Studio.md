@@ -27,6 +27,7 @@ NazaraRenderer-d.lib
 NazaraSDK-d.lib
 NazaraSDKServer-d.lib
 NazaraUtility-d.lib
+NazaraPlatform-d.lib
 ```
 Faite de même avec la configuration `Release` en rentrant :
 ```
@@ -42,6 +43,7 @@ NazaraRenderer.lib
 NazaraSDK.lib
 NazaraSDKServer.lib
 NazaraUtility.lib
+NazaraPlatform.lib
 ```
 
 Vous pouvez valider le tout et fermer la fenêtre de propriétés. Créez un nouveau fichier, `main.cpp` par exemple, et entrez-y ce code de test :
