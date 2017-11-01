@@ -37,7 +37,8 @@ windowKeyPressEvent.Connect(eventHandler.OnKeyPressed,
 ```  
 Pour le connecter à une fonction d'une classe:  
 ```cpp
-windowKeyPressEvent.Connect(eventHandler.OnKeyPressed, votreObjet, &ClasseDeLObjet::Fonction, const Nz::WindowEvent::KeyEvent& event);
+windowKeyPressEvent.Connect(eventHandler.OnKeyPressed, pointeurSurObjet, &ClasseDeLObjet::Fonction);
 ```  
-­  
+Le prototype de la fonction doit avoir le même format que la lambda précédente.
+
 ­- Fait par [S6066](https://github.com/S6066)
