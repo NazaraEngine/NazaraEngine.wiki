@@ -144,9 +144,29 @@ local entity = World:CreateEntity()
 ...
 
 ## Appeler une fonction depuis Lua
-...
+... 
 
 ## Appeler une fonction Lua
-...
-
+En Lua une fonction est une variable. 
+Pour la récupérer il faut donc utiliser `GetGlobal`. 
+Pour passer des paramètre à la fonction il faut les ajouter sur la pile dans l'ordre normal et donc utiliser `Push`. 
+```cpp
+lua.GetGlobal("maFonction");
+lua.Push(arg1);
+lua.Push(arg2);
+```
+Attention : il ne faut pas utiliser `PushGlobal` qui crée des variables !! 
+Ensuite pour appeler la fonction il faut utiliser `Call` qui prend en paramètres le nombre d'arguments de la fonction et optionnellement le nombre de valeurs de retour. 
+```cpp
+lua.Call(2);
+//ou encore :
+lua.Call(2, 1);
+```
+Attention : la fonction `Call` libère la pile elle même, il ne faut donc surtout pas appeler `Pop` après `Call`!! 
+Exemple : 
+```cpp
+lua.GetGlobal("print");
+lua.Push("Hello World");
+lua.Call(1, 0);
+```
 _Ardakaniz_
