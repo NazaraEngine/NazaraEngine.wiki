@@ -166,6 +166,7 @@ lua.Call(2);
 lua.Call(2, 1);
 ```
 Attention : la fonction `Call` libère la pile elle même, il ne faut donc surtout pas appeler `Pop` après `Call`!! 
+
 Exemple : 
 ```cpp
 lua.GetGlobal("print");
