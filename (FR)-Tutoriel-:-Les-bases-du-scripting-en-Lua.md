@@ -147,6 +147,12 @@ local entity = World:CreateEntity()
 ... 
 
 ## Appeler une fonction Lua
+Pour utiliser `Push` (une fonction qui servira juste en dessous)
+
+Il faut:
+```cpp
+#include <NDK/LuaAPI.hpp>
+```
 En Lua une fonction est une variable. 
 
 Pour la récupérer il faut donc utiliser `GetGlobal`. 
