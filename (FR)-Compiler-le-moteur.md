@@ -1,6 +1,6 @@
-**/!\**  
+**/!\\**  
 Attention, il est important que vous compreniez que le moteur de jeu Nazara est en développement continuel, cela ne signifie pas qu'il est instable mais qu'il est incomplet et manque de certaines fonctionnalités plus avancées, si une fonctionnalité vous est nécessaire ou fonctionne mal, n'hésitez pas à [le signaler](https://github.com/DigitalPulseSoftware/NazaraEngine/issues) sur le dépôt GitHub en français ou en anglais.  
-**/!\**  
+**/!\\**  
 
 La première étape pour compiler le moteur consiste à l'acquérir en le téléchargeant, ceci peut se faire actuellement de deux façons:  
 
