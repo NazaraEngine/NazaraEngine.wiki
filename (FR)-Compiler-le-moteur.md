@@ -33,20 +33,20 @@ La suite dépend de votre IDE ainsi que de votre plateforme.
 
 ___
 
-## Microsoft Visual Studio 2015 (Windows)
+## Microsoft Visual Studio 2015/2017 (Windows)
 
 _Note: Les versions antérieures de Visual Studio ne supportent pas suffisamment le C++14 pour être utilisées_
 
 Je vais partir du principe que vous utilisez Windows pour celui-ci :smile: 
 
-Visual Studio 2015 est l'outil majoritairement utilisé pour le développement du moteur, il est donc à peu près certain que vous ne risquez rien en utilisant cet IDE gratuit (version Community) et très complet.  
+Visual Studio est l'outil majoritairement utilisé pour le développement du moteur, il est donc à peu près certain que vous ne risquez rien en utilisant cet IDE gratuit (version Community) et très complet.  
 
-Vous pouvez double-cliquez sur le fichier "Build_VS2015" afin de lancer la génération des fichiers de Visual Studio 2015.
+Vous pouvez double-cliquez sur le fichier "Build_VS2017" (ou Build_VS2015 si vous utilisez la version 2015) afin de lancer la génération des fichiers de Visual Studio 2015/2017.
 
 _Note: Il se peut que Windows vous demande par sécurité si vous voulez vraiment exécuter le fichier de commande, pas d'inquiétude, seul le dossier dans lequel se trouve Nazara sera affecté par Premake et aucune opération dangereuse n'est effectuée._
 ![](https://i.snag.gy/YkBJHT.jpg)
 
-Une console s'ouvre alors brièvement sous vos yeux et se ferme aussitôt, à la fin un dossier "vs2015" doit avoir fait son apparition (rafraichissez si ce n'est pas le cas).
+Une console s'ouvre alors brièvement sous vos yeux et se ferme aussitôt, à la fin un dossier "vs2017" ("vs2015" si vous utilisez la version 2015) doit avoir fait son apparition (rafraichissez si ce n'est pas le cas).
 
 À l'intérieur de ce dossier, vous trouverez deux solutions, "NazaraEngine.sln" et "NazaraExtlibs.sln".
 
@@ -118,15 +118,24 @@ sudo apt-get install libopenal-dev libsndfile1-dev
 ```bash
 pacman -S openal libsndfile
 ```
-
-#### Module Utilitaire (XCB, X11 et Freetype):
+#### Module Plateforme (Freetype):
  - avec apt
 ```bash
-sudo apt-get install libxcb-cursor-dev libxcb-ewmh-dev libxcb-randr0-dev libxcb-icccm4-dev libxcb-keysyms1-dev libx11-dev libfreetype6-dev
+sudo apt-get install libfreetype6-dev
 ```
  - avec pacman (nécessite d'être root)
 ```bash
-pacman -S libxcb libx11 freetype2
+pacman -S freetype2
+```
+
+#### Module Utilitaire (XCB, X11):
+ - avec apt
+```bash
+sudo apt-get install libxcb-cursor-dev libxcb-ewmh-dev libxcb-randr0-dev libxcb-icccm4-dev libxcb-keysyms1-dev libx11-dev
+```
+ - avec pacman (nécessite d'être root)
+```bash
+pacman -S libxcb libx11
 ```
 
 #### Module de rendu OpenGL:
