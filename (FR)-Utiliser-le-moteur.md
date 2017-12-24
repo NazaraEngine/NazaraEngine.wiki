@@ -7,6 +7,13 @@ Dans cette partie nous allons voir comment utiliser le moteur avec votre IDE pr√
 
  ___
 
+
+## Microsoft Visual Studio 2017 (Windows)
+
+[Tuto sur une autre page du wiki](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Configuration-d'un-projet-avec-Visual-Studio)
+
+ ___
+
 ## Code::Blocks (Windows)
 
 **En r√©daction**
