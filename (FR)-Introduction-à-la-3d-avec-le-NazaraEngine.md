@@ -1,7 +1,7 @@
 # Introduction
 Pour cette introduction nous allons utiliser [l'exemple First Scene de Lynix](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/examples/FirstScene/main.cpp)
 
-Dans cette exemple nous allons avoir besoin de tout les modules de Nazara et du NDK
+Dans cette exemple nous allons avoir besoin de tous les modules de Nazara et du NDK
 
 Cet exemple présente :
 
@@ -25,18 +25,18 @@ Nz::Vector3f DampedString(const Nz::Vector3f& currentPos, const Nz::Vector3f& ta
 ```
 > Le code de cette fonction est à la fin de l'exemple pour les curieux
 
-Ensuite nous déclarons dans la fonction `main` une Ndk::Application, c'est une classe s'occupant de l'initialisation du moteur ainsi que de la gestion de beaucoup de choses.
+Ensuite nous déclarons dans la fonction `main` une Ndk::Application, qui est une classe s'occupant de l'initialisation du moteur ainsi que de la gestion de beaucoup de choses.
 ```cpp
 Ndk::Application application;
 ```
-Nazara étant initialisé, nous pouvons créer le monde pour contenir notre scène.
+Nazara étant initialisé, nous pouvons créer le monde qui contiendra notre scène.
 Dans un ECS, le monde représente bien ce que son nom indique, c'est l'ensemble de ce qui existe au niveau de l'application.
-Il contient les systèmes et les entités, ces dernières contiennent les composants.
+Il contient les systèmes et les entités, ces dernières contenaent les composants.
 Il est possible d'utiliser plusieurs mondes au sein d'une même application, par exemple pour gérer un mélange de 2D et de 3D, mais nous verrons cela dans un prochain exemple.
 ```cpp
 Ndk::WorldHandle world = application.AddWorld().CreateHandle();
 ```
-> A noter que nous récupérons ici un Handle qui est un observateur intelligent, un pointeur qui suit l'objet en cas de déplacement et s'invalide quand elle est détruite.
+> A noter que nous récupérons ici un Handle qui est un observateur intelligent, un pointeur qui suit l'objet en cas de déplacement et s'invalide quand il est détruit.
 Nous pouvons maintenant ajouter des systèmes, mais dans cette introduction nous nous contenterons de ceux de base.
 
 La première chose que nous faisons est d'ajouter un background (fond) à notre scène.
