@@ -31,7 +31,7 @@ Ndk::Application application;
 ```
 Nazara étant initialisé, nous pouvons créer le monde qui contiendra notre scène.
 Dans un ECS, le monde représente bien ce que son nom indique, c'est l'ensemble de ce qui existe au niveau de l'application.
-Il contient les systèmes et les entités, ces dernières contenaent les composants.
+Il contient les systèmes et les entités, ces dernières contenant les composants.
 Il est possible d'utiliser plusieurs mondes au sein d'une même application, par exemple pour gérer un mélange de 2D et de 3D, mais nous verrons cela dans un prochain exemple.
 ```cpp
 Ndk::WorldHandle world = application.AddWorld().CreateHandle();
