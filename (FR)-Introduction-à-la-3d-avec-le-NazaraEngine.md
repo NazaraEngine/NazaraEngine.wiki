@@ -25,5 +25,60 @@ Nz::Vector3f DampedString(const Nz::Vector3f& currentPos, const Nz::Vector3f& ta
 ```
 > Le code de cette fonction est à la fin de l'exemple pour les curieux
 
-Ensuite nous déclarons dans la fonction `main` une Ndk::Application
+Ensuite nous déclarons dans la fonction `main` une Ndk::Application, c'est une classe s'occupant de l'initialisation du moteur ainsi que de la gestion de beaucoup de choses.
+```cpp
+Ndk::Application application;
+```
+Nazara étant initialisé, nous pouvons créer le monde pour contenir notre scène.
+Dans un ECS, le monde représente bien ce que son nom indique, c'est l'ensemble de ce qui existe au niveau de l'application.
+Il contient les systèmes et les entités, ces dernières contiennent les composants.
+Il est possible d'utiliser plusieurs mondes au sein d'une même application, par exemple pour gérer un mélange de 2D et de 3D, mais nous verrons cela dans un prochain exemple.
+```cpp
+Ndk::WorldHandle world = application.AddWorld().CreateHandle();
+```
+> A noter que nous récupérons ici un Handle qui est un observateur intelligent, un pointeur qui suit l'objet en cas de déplacement et s'invalide quand elle est détruite.
+Nous pouvons maintenant ajouter des systèmes, mais dans cette introduction nous nous contenterons de ceux de base.
+
+La première chose que nous faisons est d'ajouter un background (fond) à notre scène.
+Il en existe plusieurs types, le moteur inclut pour l'instant trois d'entre eux:
+- `ColorBackground`: Une couleur unie en fond
+- `SkyboxBackground`: Une skybox en fond, un cube à six faces rendu autour de la caméra (En perdant la notion de distance)
+- `TextureBackground`: Une texture en fond, celle-ci sera affichée derrière la scène
+
+Nous choisirons ici une Skybox, cette dernière étant l'effet le plus réussi et convenant très bien à une scène spatiale.
+
+Pour commencer il faut charger une texture de type cubemap, certaines images sont assemblées de cette façon, comme celle que nous allons utiliser. En réalité les textures "cubemap" regroupent six faces en une, pour faciliter leur utilisation. Nous créons une nouvelle texture et prenons une référence sur celle-ci (à la manière des pointeurs intelligents)
+```cpp
+Nz::TextureRef texture = Nz::Texture::New();
+```
+Ensuite nous la chargeons à partir d'un fichier et testons si elle est valide.
+```cpp
+if (texture->LoadCubemapFromFile("resources/skybox-space.png"))
+{
+    // Si la création du cubemap a fonctionné
+    // On l'utilise ...
+}
+else 
+    std::cout << "Failed to load skybox" << std::endl;
+```
+Maintenant que l'on a chargé la texture de la skybox, il faut créer la skybox, pour cela nous modifions le code plus haut en créant un `SkyboxBackground` qui sera stocké dans une `Ref` et ensuite nous l'assignons comme background du `RenderSystem`
+```cpp
+if (texture->LoadCubemapFromFile("resources/skybox-space.png"))
+{
+	// Si la création du cubemap a fonctionné
+
+	// Nous créons alors le background à partir de notre texture (celui-ci va référencer notre texture, notre pointeur ne sert alors plus à rien).
+	Nz::SkyboxBackgroundRef skybox = Nz::SkyboxBackground::New(std::move(texture));
+
+	// Accédons maintenant au système de rendu faisant partie du monde
+	Ndk::RenderSystem& renderSystem = world->GetSystem<Ndk::RenderSystem>(); // Une assertion valide la précondition "le système doit faire partie du monde"
+
+	// Nous assignons ensuite notre skybox comme "fond par défaut" du système
+	// La notion "par défaut" existe parce qu'une caméra pourrait utiliser son propre fond lors du rendu,
+	// le fond par défaut est utilisé lorsque la caméra n'a pas de fond propre assigné
+	renderSystem.SetDefaultBackground(std::move(skybox));
+
+	// Notre skybox est maintenant référencée par le système, lui-même appartenant au monde, aucune libération explicite n'est nécessaire
+}
+```
 (en rédaction)
