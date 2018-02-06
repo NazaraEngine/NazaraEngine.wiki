@@ -81,4 +81,22 @@ if (texture->LoadCubemapFromFile("resources/skybox-space.png"))
 	// Notre skybox est maintenant référencée par le système, lui-même appartenant au monde, aucune libération explicite n'est nécessaire
 }
 ```
+Ensuite, nous allons rajouter un modèle à notre scène.
+Les modèles représentent, globalement, tout ce qui est visible en trois dimensions.
+Nous choisirons ici un vaisseau spatial (Quoi de mieux pour une scène spatiale ?).
+```cpp
+Nz::ModelRef spaceshipModel = Nz::Model::New();
+```
+Encore une fois, nous récupérons une référence plutôt que l'objet lui-même (cela va être très utile par la suite).
+
+Ensuite nous allons charger notre modèle depuis un fichier, mais nous pouvons ajuster le modèle lors du chargement via
+une structure permettant de paramétrer le chargement des modèles.
+```cpp
+Nz::ModelParameters params;
+```
+Etant donné que le format OBJ ne précise aucune échelle pour ses données, contrairement à Nazara (une unité = un mètre en 3D). Comme le vaisseau est très grand (Des centaines de mètres de long), nous allons le rendre plus petit pour les besoins de la démo.
+```cpp
+params.mesh.matrix.MakeScale(Nz::Vector3f(0.01f)); // Un centième de la taille originelle
+```
+Ce paramètre sert à indiquer la mise à l'échelle désirée lors du chargement du modèle.
 (en rédaction)
