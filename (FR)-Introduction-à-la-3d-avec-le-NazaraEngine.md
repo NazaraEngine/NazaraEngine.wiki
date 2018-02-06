@@ -15,7 +15,7 @@ Cet exemple présente :
 
 # Préparation
 
-Avant toute chose n'oubliez pas de récupérer les fichiers dans le dossier [Spaceship](https://github.com/DigitalPulseSoftware/NazaraEngine/tree/master/examples/bin/resources/Spaceship) et la [skybox](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/examples/bin/resources/skybox-space.png)
+Avant toute chose, n'oubliez pas de récupérer les fichiers dans le dossier [Spaceship](https://github.com/DigitalPulseSoftware/NazaraEngine/tree/master/examples/bin/resources/Spaceship) et la [skybox](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/examples/bin/resources/skybox-space.png)
 
 # Le code
 
@@ -81,7 +81,7 @@ if (texture->LoadCubemapFromFile("resources/skybox-space.png"))
 	// Notre skybox est maintenant référencée par le système, lui-même appartenant au monde, aucune libération explicite n'est nécessaire
 }
 ```
-Ensuite, nous allons rajouter un modèle à notre scène.
+Ensuite, nous allons ajouter un modèle à notre scène.
 Les modèles représentent, globalement, tout ce qui est visible en trois dimensions.
 Nous choisirons ici un vaisseau spatial (Quoi de mieux pour une scène spatiale ?).
 ```cpp
@@ -95,7 +95,7 @@ une structure permettant de paramétrer le chargement des modèles.
 Nz::ModelParameters params;
 ```
 
-Etant donné que le format OBJ ne précise aucune échelle pour ses données, contrairement à Nazara (une unité = un mètre en 3D). Comme le vaisseau est très grand (Des centaines de mètres de long), nous allons le rendre plus petit pour les besoins de la démo.
+Etant donné que le format OBJ ne précise aucune échelle pour ses données, contrairement à Nazara (une unité = un mètre dans Nazara). Comme le vaisseau est très grand (Des centaines de mètres de long), nous allons le rendre plus petit pour les besoins de la démo.
 ```cpp
 params.mesh.matrix.MakeScale(Nz::Vector3f(0.01f)); // Un centième de la taille originelle
 ```
@@ -106,7 +106,7 @@ Les UVs de ce fichier sont retournées (repère OpenGL, origine coin bas-gauche)
 params.mesh.texCoordScale.Set(1.f, -1.f);
 ```
 
-Nazara va par défaut optimiser les modèles pour un rendu plus rapide, cela peut prendre du temps et n'est pas nécessaire ici. Donc nous changeons le paramètre suivant :
+Nazara va, par défaut, optimiser les modèles pour un rendu plus rapide, cela peut prendre du temps et n'est pas nécessaire ici. Donc nous changeons le paramètre suivant :
 ```cpp
 params.mesh.optimizeIndexBuffers = false;
 ```
