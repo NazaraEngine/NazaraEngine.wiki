@@ -94,9 +94,41 @@ une structure permettant de paramétrer le chargement des modèles.
 ```cpp
 Nz::ModelParameters params;
 ```
+
 Etant donné que le format OBJ ne précise aucune échelle pour ses données, contrairement à Nazara (une unité = un mètre en 3D). Comme le vaisseau est très grand (Des centaines de mètres de long), nous allons le rendre plus petit pour les besoins de la démo.
 ```cpp
 params.mesh.matrix.MakeScale(Nz::Vector3f(0.01f)); // Un centième de la taille originelle
 ```
 Ce paramètre sert à indiquer la mise à l'échelle désirée lors du chargement du modèle.
+
+Les UVs de ce fichier sont retournées (repère OpenGL, origine coin bas-gauche) par rapport à ce que le moteur attend (haut-gauche). Nous devons donc indiquer au moteur de les retourner lors du chargement.
+```cpp
+params.mesh.texCoordScale.Set(1.f, -1.f);
+```
+
+Nazara va par défaut optimiser les modèles pour un rendu plus rapide, cela peut prendre du temps et n'est pas nécessaire ici. Donc nous changeons le paramètre suivant :
+```cpp
+params.mesh.optimizeIndexBuffers = false;
+```
+
+On charge enfin le modèle depuis son fichier. Le moteur va charger le fichier et essayer de retrouver les fichiers associés (comme les matériaux, textures, ...).
+```cpp
+if (!spaceshipModel->LoadFromFile("resources/Spaceship/spaceship.obj", params))
+{
+	// Si le chargement a échoué (fichier inexistant/invalide), il ne sert à rien de continuer
+	std::cout << "Failed to load spaceship" << std::endl;
+	std::getchar();
+
+	return EXIT_FAILURE;
+}
+```
+
+Nous voulons afficher quelques statistiques relatives au modèle, comme le nombre de sommets et de triangles. Pour cela, nous devons accéder au mesh (maillage 3D).
+```cpp
+Nz::Mesh* mesh = spaceshipModel->GetMesh();
+std::cout << mesh->GetVertexCount() << " sommets" << std::endl;
+std::cout << mesh->GetTriangleCount() << " triangles" << std::endl;
+```
+> Si nous voulions stocker le mesh pour nous en servir après, nous devrions alors récupérer une référence pour nous assurer qu'il ne sera pas supprimé tant que nous l'utilisons, mais ici nous faisons un accès direct et ne nous servons plus du pointeur par la suite. Il est donc acceptable d'utiliser un pointeur nu ici.
+
 (en rédaction)
