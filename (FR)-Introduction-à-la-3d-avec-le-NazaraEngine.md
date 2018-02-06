@@ -47,7 +47,7 @@ Il en existe plusieurs types, le moteur inclut pour l'instant trois d'entre eux:
 
 Nous choisirons ici une Skybox, cette dernière étant l'effet le plus réussi et convenant très bien à une scène spatiale.
 
-Pour commencer il faut charger une texture de type cubemap, certaines images sont assemblées de cette façon, comme celle que nous allons utiliser. En réalité les textures "cubemap" regroupent six faces en une, pour faciliter leur utilisation. Nous créons une nouvelle texture et prenons une référence sur celle-ci (à la manière des pointeurs intelligents)
+Pour commencer il faut charger une texture de type cubemap, certaines images sont assemblées de cette façon, comme celle que nous allons utiliser. En réalité les textures "cubemap" regroupent six faces en une, pour faciliter leur utilisation. Nous créons une nouvelle texture et prenons une référence sur celle-ci (à la manière des pointeurs intelligents).
 ```cpp
 Nz::TextureRef texture = Nz::Texture::New();
 ```
@@ -61,7 +61,7 @@ if (texture->LoadCubemapFromFile("resources/skybox-space.png"))
 else 
     std::cout << "Failed to load skybox" << std::endl;
 ```
-Maintenant que l'on a chargé la texture de la skybox, il faut créer la skybox, pour cela nous modifions le code plus haut en créant un `SkyboxBackground` qui sera stocké dans une `Ref` et ensuite nous l'assignons comme background du `RenderSystem`
+Maintenant que l'on a chargé la texture de la skybox, il faut créer la skybox, pour cela nous modifions le code plus haut en créant un `SkyboxBackground` qui sera stocké dans une `Ref` et ensuite nous l'assignons comme background du `RenderSystem`.
 ```cpp
 if (texture->LoadCubemapFromFile("resources/skybox-space.png"))
 {
@@ -137,7 +137,6 @@ Nz::Material* material = spaceshipModel->GetMaterial(1); // Encore une fois nous
 ```
 On lui indique ensuite le chemin vers la normal map.
 ```cpp
-// On lui indique ensuite le chemin vers la normal map
 if (!material->SetNormalMap("resources/Spaceship/Texture/normal.png"))
 {
 	// Le chargement a échoué, peut-être le fichier n'existe pas, ou n'est pas reconnu par le moteur
