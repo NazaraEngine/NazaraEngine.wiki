@@ -131,4 +131,21 @@ std::cout << mesh->GetTriangleCount() << " triangles" << std::endl;
 ```
 > Si nous voulions stocker le mesh pour nous en servir après, nous devrions alors récupérer une référence pour nous assurer qu'il ne sera pas supprimé tant que nous l'utilisons, mais ici nous faisons un accès direct et ne nous servons plus du pointeur par la suite. Il est donc acceptable d'utiliser un pointeur nu ici.
 
+Le format OBJ ne précise pas l'utilisation d'une normal map, nous devons donc la charger manuellement. Pour commencer on récupère le matériau du mesh, celui-ci en possède plusieurs mais celui qui nous intéresse, celui de la coque, est le second (Cela est bien entendu lié au modèle en lui-même).
+```cpp
+Nz::Material* material = spaceshipModel->GetMaterial(1); // Encore une fois nous ne faisons qu'un accès direct.
+```
+On lui indique ensuite le chemin vers la normal map.
+```cpp
+// On lui indique ensuite le chemin vers la normal map
+if (!material->SetNormalMap("resources/Spaceship/Texture/normal.png"))
+{
+	// Le chargement a échoué, peut-être le fichier n'existe pas, ou n'est pas reconnu par le moteur
+	// Mais ce n'est pas une erreur critique, le rendu peut quand même se faire (Mais sera moins détaillé)
+	std::cout << "Failed to load normal map" << std::endl;
+}
+```
+
+
+
 (en rédaction)
