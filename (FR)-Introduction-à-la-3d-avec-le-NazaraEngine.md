@@ -199,6 +199,34 @@ La distance entre l'oeil et le plan rapproché (0 est une valeur interdite car l
 ```cpp
 cameraComp.SetZNear(0.1f);
 ```
+**Attention :**  Attention que le ratio entre les deux (zFar/zNear) doit rester raisonnable, dans le cas contraire vous risquez un phénomène de "Z-Fighting" (Impossibilité de déduire quelle surface devrait apparaître en premier) sur les surfaces éloignées.
 
+Il ne nous manque plus maintenant que de l'éclairage, sans quoi la scène sera complètement noire.
+
+Il existe trois types de lumières:
+1. DirectionalLight: Lumière infinie sans position, envoyant de la lumière dans une direction particulière
+2. PointLight: Lumière située à un endroit précis, envoyant de la lumière finie dans toutes les directions
+3. SpotLight: Lumière située à un endroit précis, envoyant de la lumière vers un endroit donné, avec un angle de diffusion
+
+Nous allons créer une lumière directionnelle pour représenter la nébuleuse de notre skybox. Encore une fois, nous créons notre entité.
+```cpp
+Ndk::EntityHandle nebulaLight = world->CreateEntity();
+```
+Nous lui ajoutons une position dans la scène.
+```cpp
+Ndk::NodeComponent& nebulaLightNode = nebulaLight->AddComponent<Ndk::NodeComponent>();
+```
+Et ensuite le composant principal, le LightComponent.
+```cpp
+Ndk::LightComponent& nebulaLightComp = nebulaLight->AddComponent<Ndk::LightComponent>(Nz::LightType_Directional);
+```
+Il nous faut ensuite configurer la lumière. Pour commencer, sa couleur, la nébuleuse étant d'une couleur jaune, j'ai choisi ces valeurs.
+```cpp
+nebulaLightComp.SetColor(Nz::Color(255, 182, 90));
+```
+Nous appliquons ensuite une rotation de sorte que la lumière dans la même direction que la nébuleuse.
+```cpp
+nebulaLightNode.SetRotation(Nz::EulerAnglesf(0.f, 102.f, 0.f));
+```
 
 (en rédaction)
