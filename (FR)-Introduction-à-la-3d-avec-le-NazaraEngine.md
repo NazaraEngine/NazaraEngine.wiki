@@ -144,7 +144,61 @@ if (!material->SetNormalMap("resources/Spaceship/Texture/normal.png"))
 	std::cout << "Failed to load normal map" << std::endl;
 }
 ```
+Bien, nous avons un modèle valide, mais celui-ci ne consiste qu'en des informations de rendu, de matériaux et de textures.
+Commençons donc par créer une entité vide, cela se fait en demandant au monde de générer une nouvelle entité.
+```cpp
+Ndk::EntityHandle spaceship = world->CreateEntity();
+```
+Nous avons désormais une entité, mais celle-ci ne contient rien et n'a d'autre propriété qu'un identifiant. Nous devons donc lui rajouter les composants que nous voulons.
 
+Un NodeComponent donne à notre entité une position, rotation, échelle, et nous permet de l'attacher à d'autres entités (ce que nous ne ferons pas ici). Étant donné que par défaut, un NodeComponent se place en (0,0,0) sans rotation et avec une échelle de 1,1,1 et que cela nous convient, nous n'avons pas besoin d'agir sur le composant créé.
+```cpp
+spaceship->AddComponent<Ndk::NodeComponent>();
+```
+Bien, notre entité nouvellement créé dispose maintenant d'une position dans la scène, mais est toujours invisible. Nous lui ajoutons donc un GraphicsComponent.
+```cpp
+Ndk::GraphicsComponent& spaceshipGraphics = spaceship->AddComponent<Ndk::GraphicsComponent>();
+```
+Ce composant sert de point d'attache pour tous les renderables instanciés (tels que les modèles, les sprites, le texte, etc.). Cela signifie également qu'un modèle peut être attaché à autant d'entités que nécessaire.
+> Afin de maximiser les performances, essayez d'avoir le moins de renderables instanciés/matériaux et autres ressources possible le moteur fonctionne selon le batching et regroupera par exemple tous les modèles identiques ensembles lors du rendu.
+```cpp
+spaceshipGraphics.Attach(spaceshipModel);
+```
+Nous avons besoin également d'une caméra pour servir de point de vue à notre scène, celle-ci sera à l'écart du modèle regardant dans sa direction.
+
+On conserve la rotation à part via des angles d'eulers pour la caméra free-fly.
+```cpp
+Nz::EulerAnglesf camAngles(0.f, -20.f, 0.f);
+```
+Nous créons donc une seconde entité.
+```cpp
+Ndk::EntityHandle camera = world->CreateEntity();
+```
+> La création d'entité est une opération légère au sein du moteur, mais plus vous aurez d'entités et plus le processeur devra travailler.
+Notre caméra a elle aussi besoin d'être positionnée dans la scène.
+```cpp
+Ndk::NodeComponent& cameraNode = camera->AddComponent<Ndk::NodeComponent>();
+cameraNode.SetPosition(0.f, 0.25f, 2.f); // On place la caméra à l'écart
+cameraNode.SetRotation(camAngles);
+```
+Elle a besoin d'un composant pour représenter un point de vue de la scène, le CameraComponent.
+```cpp
+Ndk::CameraComponent& cameraComp = camera->AddComponent<Ndk::CameraComponent>();
+```
+Ajoutons un composant écouteur, si nous venions à avoir du son.
+```cpp
+camera->AddComponent<Ndk::ListenerComponent>();
+```
+Et on n'oublie pas de définir les plans délimitant le champs de vision (Seul ce qui se trouvera entre les deux plans sera rendu).
+
+La distance entre l'oeil et le plan éloigné
+```cpp
+cameraComp.SetZFar(5000.f);
+```
+La distance entre l'oeil et le plan rapproché (0 est une valeur interdite car la division par zéro l'est également).
+```cpp
+cameraComp.SetZNear(0.1f);
+```
 
 
 (en rédaction)
