@@ -6,7 +6,7 @@ TODO : Expliquer utilisation language scripting dans un jeu (ou même applicatio
 Une notion importante à aborder pour comprendre l'interfaçage est la pile d'exécution virtuelle.  
 C'est comme cela que l'on va pouvoir indiquer des arguments, récupérer la valeur de retour des fonctions ou tout simplement modifier une variable dans le script.
 On peut récupérer les éléments dans la piles avec des indices soit positif, qui permettent d'accéder à la base de la pile, ou soit négatifs, qui permetent d'accéder au sommet de la pile.  
-Cependant, il faut bien faire attention à ne pas mettre la pile dans un état incohérent et donc créer des problèmes difficilement identifiable (mais si jamais on soupçonne cette erreur, la merveilleuse fonction [DumpStack](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Lua/LuaInstance.hpp#L80) de l'instance Lua va nous indiquer son état).
+Cependant, il faut bien faire attention à ne pas mettre la pile dans un état incohérent et donc créer des problèmes difficilement identifiable (mais si jamais on soupçonne cette erreur, la merveilleuse fonction [DumpStack](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Lua/LuaState.hpp#L82) de l'instance Lua va nous indiquer son état).
 
 # Code de base
 Comme nous avons seulement besoin du module NazaraLua (qui inclu le module NazaraCore), nous n'allons pas utiliser le Ndk, donc par la même occasion `Ndk::Application`.  
@@ -53,7 +53,7 @@ Je pense que le code est assez explicite : l'instance Lua est crée, puis on cha
 ## Lire une variable Lua
 Il faut tout d'abord savoir que pour accéder à (ou créer) une variable Lua, il faut la "push", c'est-à-dire empiler, pour la mettre au sommet de la pile. Après ça, pout ne pas la mettre dans un état incohérent, il ne faut surtout pas oublier de "pop" la variable hormis dans les cas où une fonction de l'instance appelé le fait pour vous.
 
-La fonction qui permet d'empiler une variable est [`GetGlobal`](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Lua/LuaInstance.hpp#L94)
+La fonction qui permet d'empiler une variable est [`GetGlobal`](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Lua/LuaState.hpp#L95-96)
 ```cpp
 lua.GetGlobal("var");
 ```
@@ -79,12 +79,12 @@ On peut noter qu'une nouvelle ligne est introduite : `lua.Pop(); // pop global v
 
 
 #### Récupérer des simples variables
-On peut récupèrer la valeur du type voulu avec les fonctions [`ToInteger`](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Lua/LuaInstance.hpp#L166) qui renvoie un long long, [`ToNumber`](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Lua/LuaInstance.hpp#L167) qui renvoie un double, [`ToBooleen`](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Lua/LuaInstance.hpp#L165) un booléen et [`ToString`](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Lua/LuaInstance.hpp#L169) une chaine de caractère.
+On peut récupèrer la valeur du type voulu avec les fonctions [`ToInteger`](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Lua/LuaState.hpp#L168) qui renvoie un long long, [`ToNumber`](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Lua/LuaState.hpp#L169) qui renvoie un double, [`ToBoolean`](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Lua/LuaState.hpp#L167) un booléen et [`ToString`](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Lua/LuaState.hpp#L171) une chaine de caractère.
 ```cpp
 long long ll = lua.ToInteger(-1); // On récupère la valeur
 ```
 
-Il y a aussi moyen via les fonctions [`CheckXXX`](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Lua/LuaInstance.hpp#L45-L70) de récupérer une valeur de n'importe quel type (même de types personnalisés, comme par exemple `Nz::Vector2f`, à partir du moment qu'il est bind en Lua), et de lancer une erreur Lua si la variable n'est pas du bon type, ou renvoie la valeur par défaut pouvant être passé en argument : 
+Il y a aussi moyen via les fonctions [`CheckXXX`](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Lua/LuaState.hpp#L50-72) de récupérer une valeur de n'importe quel type (même de types personnalisés, comme par exemple `Nz::Vector2f`, à partir du moment qu'il est bind en Lua), et de lancer une erreur Lua si la variable n'est pas du bon type, ou renvoie la valeur par défaut pouvant être passé en argument : 
 ```cpp
 lua.GetGlobal("ll"); // Il faut push la variable pour pouvoir utiliser les fonctions Check
 long long ll = lua.CheckInteger(-1, 42); // Si la variable Lua 'll' n'existe pas, CheckInteger renverra '42'
@@ -134,7 +134,7 @@ Il suffit de donner cet Handle au Lua pour que la magie opère :
 ```cpp
 lua.PushGlobal("World", world.CreateHandle());
 ```
-à (TODO: majuscule :D ) partir de maintenant, on pourra créer une entité en Lua ainsi sans problème :
+À partir de maintenant, on pourra créer une entité en Lua ainsi sans problème :
 ```lua
 local entity = World:CreateEntity()
 ```
