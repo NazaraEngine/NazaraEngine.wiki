@@ -8,8 +8,7 @@ Si vous utilisez la version x86 de Nazara, vérifiez que `Plateforme` sois bien 
 
 Réglez `Configuration` sur `Toutes les configurations`.
 
-Allez ensuite dans `Répertoires VC++`. Nous allons maintenant ajouter les différents dossier de Nazara. Modifiez la ligne `Répertoires Include` en cliquant sur la flèche en bout de ligne puis sur `<Modifier...>`. En haut de cette nouvelle fenêtre, vous pouvez voir un bouton pour ajouter un répertoire. Servez-vous en pour ajouter le répertoire `include\` qui se trouve dans le dossier Nazara que vous avez téléchargé.  
-Faite la même chose avec la ligne `Répertoires de bibliothèques` et ajoutez-y le dossier `lib\x64` ou `lib\x86`.
+Allez ensuite dans `C/C++`. Nous allons maintenant ajouter les différents dossier de Nazara. Modifiez la ligne `Autres rnclude` en cliquant sur la flèche en bout de ligne puis sur `<Modifier...>`. En haut de cette nouvelle fenêtre, vous pouvez voir un bouton pour ajouter un répertoire. Servez-vous en pour ajouter le répertoire `include\` qui se trouve dans le dossier Nazara que vous avez téléchargé.  
 
 Dans `C/C++`, allez dans `Préprocesseur` et modifiez la ligne `Définitions de préprocesseur` pour y ajouter `_SCL_SECURE_NO_WARNINGS`.
 
