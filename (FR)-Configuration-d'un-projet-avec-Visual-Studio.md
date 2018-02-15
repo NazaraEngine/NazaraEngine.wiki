@@ -29,6 +29,11 @@ NazaraSDKServer-d.lib
 NazaraUtility-d.lib
 NazaraPlatform-d.lib
 ```
+Le texte à ajouter : 
+```
+NazaraAudio-d.lib;NazaraCore-d.lib;NazaraGraphics-d.lib;NazaraLua-d.lib;NazaraNetwork-d.lib;NazaraNoise-d.lib;NazaraPhysics2D-d.lib;NazaraPhysics3D-d.lib;NazaraRenderer-d.lib;NazaraSDK-d.lib;NazaraSDKServer-d.lib;NazaraUtility-d.lib;NazaraPlatform-d.lib;
+```
+
 Faite de même avec la configuration `Release` en rentrant :
 ```
 NazaraAudio.lib
@@ -44,6 +49,10 @@ NazaraSDK.lib
 NazaraSDKServer.lib
 NazaraUtility.lib
 NazaraPlatform.lib
+```
+Le texte à ajouter : 
+```
+NazaraAudio.lib;NazaraCore.lib;NazaraGraphics.lib;NazaraLua.lib;NazaraNetwork.lib;NazaraNoise.lib;NazaraPhysics2D.lib;NazaraPhysics3D.lib;NazaraRenderer.lib;NazaraSDK.lib;NazaraSDKServer.lib;NazaraUtility.lib;NazaraPlatform.lib;
 ```
 
 Vous pouvez valider le tout et fermer la fenêtre de propriétés. Créez un nouveau fichier, `main.cpp` par exemple, et entrez-y ce code de test :
