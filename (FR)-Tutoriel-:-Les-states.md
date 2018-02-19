@@ -1,6 +1,5 @@
-[Tutoriel obsolète, mise à jour en cours ...]
 ## Introduction
-Vous avez, avec les précédents tutoriels, appris à créer des objets, à les mouvoir dans l'espace, à les modifier, etc ... ce qui est déjà très bien. Dans ce tutoriel, on va aborder une autre facette des jeux vidéo, les states (ou états).   
+Vous avez, avec les précédents tutoriels, appris à créer des entités, à les mouvoir dans l'espace, à les modifier, etc ... ce qui est déjà très bien. Dans ce tutoriel, on va aborder une autre facette des jeux vidéo, les states (ou états).   
 Pour commencer, je vais tout d’abord vous poser une question :
 > Supposons que vous codiez un jeu de casse-brique, vous souhaitez y ajouter un menu en plus de la partie, une fois le menu et le jeu codés, comment feriez-vous pour passer de ce menu de départ à la partie de jeu ?
 
@@ -26,20 +25,17 @@ Ma réponse se trouve ... ici. :smile:
 J'insiste sur le fait que ce n'est pas forcément la _meilleure_ solution, cependant, elle possède des avantages très utiles : elle a le mérite d'être plutôt facile à maintenir, relativement propre, même si elle est un chouïa plus longue à mettre en place que les autres méthodes (immondes), présentées plus haut (sauf si vous aimez le code sale, mais dans ce cas, je ne peux plus rien pour vous).  
 
 ## Définition
-TODO : expliquer plus clairement qu'en balançant des pages wikipédia
-**A vérifier et à expliquer de façon plus simple svp**
 
-Un **state pattern** est un comportement du patron de conception du logiciel qui implémente _un automate fini_  dans un code orienté-objet. Avec le state patern, _un automate fini_ est implémenté en implémentant chaque état individuel comme une classé dérivée de l'interface **state parttern**, et implémentant chaque transitions d’états en invoquant des méthodes définis par une classe du patron de conception. 
+Un [**state pattern**](https://en.wikipedia.org/wiki/State_pattern) est un comportement du patron de conception du logiciel qui implémente _un automate fini_  dans un code orienté-objet. Avec le state patern, _un automate fini_ est implémenté en terme de différents états individuels dérivant tous de l'interface **state pattern**, et implémentant chacun des transitions d’états en invoquant des méthodes définis par une classe du patron de conception. 
 
-Un premier pattern : https://en.wikipedia.org/wiki/State_pattern
-Un deuxième pattern : https://en.wikipedia.org/wiki/Strategy_pattern
+C'est un **design pattern** apparternant à la catégorie des **behavioural**. Il peut être vu comme une alternative au [**strategy pattern**](https://en.wikipedia.org/wiki/Strategy_pattern) et permet de modifier dynamiquement le comportement de l'objet, offrant différents points de vue, capacitées, comme s'il changeait de classe.
 
 ## Code
-On n'aura pas besoin d'implémenter à la main tout ceci. En effet, Nazara nous simplifie la vie, les states (enfin, les classes et tout le tralala pour créer nos states) sont déjà implémentés. Tout le mécanisme se cache derrière les classes `Ndk::State` (abstraite) et `Ndk::StateMachine`. Vous l'aurez deviné, il faut dériver de `Ndk::State` pour construire nos propres états et implémenter les 3 fonctions virtuelles pures que sont :
+Heureusement, on n'aura pas besoin d'implémenter tout ceci à la main. En effet, Nazara nous simplifie la vie, les states (enfin, les classes et tout le tralala pour créer nos states) sont déjà implémentés. Tout le mécanisme se cache derrière les classes `Ndk::State` ([abstraite](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/SDK/include/NDK/State.hpp)) et `Ndk::StateMachine` ([machine à état](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/SDK/include/NDK/StateMachine.hpp)). Vous l'aurez deviné, il faut dériver de `Ndk::State` pour construire nos propres états et surcharger les 3 fonctions virtuelles pures que sont :
 * `bool Update(Ndk::StateMachine& fsm, float elapsedTime)` qui sera appelée à chaque frame. Elle prend comme paramètres une référence sur la machine à états, et le temps écoulé entre chaque frame (obtenu grâce à `GetUpdateTime()` de `Ndk::Application`). Vous êtes censé retourner `true` afin de signaler que tout s'est bien passé et que l'on peut continuer, ou `false` pour arrêter le programme car une erreur est survenue. Notez que vous pouvez également retourner `false` lorsque c'est la fin de votre jeu. 
 * `void Enter(Ndk::StateMachine& fsm)` il n'est pas impossible qu'un state soit appelé plusieurs fois (le "comment ?" sera expliqué plus bas), et cette fonction s'occupe de remettre l'état dans un état cohérent, elle peut aussi être utilisée pour faire des petites initialisations.
 NB : N'utilisez pas Enter() pour remplacer le constructeur.
-* `void Leave(Ndk::StateMachine& fsm)` cette fonction fera le contraire de Enter(), elle fera ce qui est nécessaire pour que le state finisse son exécution dans de bonnes conditions.  
+* `void Leave(Ndk::StateMachine& fsm)` cette fonction fera le contraire de Enter(), elle fera ce qui est nécessaire pour que le state finisse son exécution courante dans de bonnes conditions.  
 NB : Comme pour Enter(), n'utilisez pas Leave() pour remplacer le destructeur.
 
 Les `Ndk::State` devront être gérés par des machines à états, représentées par la classe `Ndk::StateMachine`. 
@@ -76,7 +72,7 @@ bool FirstState::Update(Ndk::StateMachine& fsm, float elapsedTime)
 ```
 
 A priori, rien n'est perturbant dans ce code. Mettez ça dans un dossier State, histoire d'être cohérent avec ce que l'on fait. Donnez leur un nom (dans mon cas, FirstState.hpp et FirstState.cpp, je sais, je suis la personne la plus fantaisiste du monde !).  
-Maintenant, place au StateMachine. Dans son constructeur, il prend un `std::shared_ptr<Ndk::State>` en paramètre, ce qui nous oblige à dynamiquement allouer le premier state, et d'en avoir au moins un à disposition.  
+Maintenant, place au StateMachine. Dans son constructeur, il prend un `std::shared_ptr<Ndk::State>` en paramètre, ce qui nous oblige à dynamiquement allouer le premier state afin de bénéficier du polymorphisme, et d'en avoir au moins un à disposition.  
 Je suis tranquille, j'ai mon FirstState :stuck_out_tongue: .
 
 ``` cpp
@@ -128,7 +124,7 @@ struct StateData
         SecondState state2;
         ThirdState state3;
     } states;
-    
+    // Il peut être intéressant de rajouter une référence vers la fenêtre ou l'application
 };
 ```
 (dans cette structure `StructData`, vous pouvez également stocker d'autres informations qui seront partagées par plusieurs states, comme les données de personnages, ou autre)
@@ -143,7 +139,7 @@ Ainsi, le code de FirstState devient :
 #include <NDK/State.hpp>
 #include <functionnal>
 
-class FirstState : public State 
+class FirstState : public Ndk::State 
 {
 public:
     FirstState(StateData& stData);
@@ -159,7 +155,7 @@ private:
 #include "FirstState.hpp"
 #include <NDK/StateMachine.hpp>
 
-FirstState::FirstState(StateData &stData) : m_stateData{ stData }
+FirstState::FirstState(StateData& stData) : m_stateData{ stData }
 {
 }
 
@@ -177,9 +173,44 @@ bool FirstState::Update(Ndk::StateMachine& fsm, float elapsedTime)
 }
 ```
 
-TODO : A finir et corriger
+Maintenant, nous sommes en mesure de changer très facilement d'état. Vous aurez un élément déclencheur, un **trigger**, qui sera synonyme d'un changement d'état. Pensez à un timer avant une mort imminente, un changement de carte dans un jeu ou cliquer sur un bouton dans un menu.
+
+``` cpp
+bool FirstState::Update(Ndk::StateMachine& fsm, float elapsedTime) 
+{
+    if (trigger_second_state)
+        fsm.ChangeState(m_stateData.secondState);
+    else if (trigger_third_state)
+        fsm.ChangeState(m_stateData.thirdState);
+    return true;
+}
+```
+
+Ceci devrait convenir à la majorité des usages mais certaines personnes seraient intéressées par une autre propriété de notre StateMachine, il s'agit en réalité d'un [**automate à pile**](https://fr.wikipedia.org/wiki/Automate_%C3%A0_pile). Le principal intérêt d'une telle machine est qu'elle permet d'avoir plusieurs états actifs en même temps et de permettre une certainte flexibilité au niveau du comportement. Je m'explique, imaginez que vous ayez un état qui représente l'état du jeu et un autre qui représente un menu de jeu. Il vous sera possible de faire quelque chose dans ce genre:
+
+``` cpp
+bool GameState::Update(Ndk::StateMachine& fsm, float elapsedTime) 
+{
+    if (fsm.IsTopState(this))
+        world.Update(elapsedTime);
+    if (menu_should_open) // Press on escape for example
+        fsm.PushState(m_stateData.secondState);
+
+    return true;
+}
+
+bool MenuState::Update(Ndk::StateMachine& fsm, float elapsedTime) 
+{
+    menuWorld.Update(elapsedTime);
+    if (menu_should_close) // Press on escape for example
+        fsm.PopState();
+
+    return true;
+}
+```
 
 ## Conclusion
-TODO : Faire la conclusion
 
-Fait par [Ilearn(32)](https://github.com/Ilearn32)
+Voilà, on espère que ce tutoriel vous aura donné des idées afin de mieux structurer votre code. Que vous aurez toutes les clefs en main afin de mieux comprendre les tenants et aboutissants de ces problématiques qui peuvent se révéler cruciales. Bien sûr, il est encore possible d'améliorer le modèle en rajoutant de la communication lors des transitions ou d'avoir des contrôles plus fins sur ceux-ci mais les fonctionnalités existantes devraient couvrir la majorité des cas d'utilisation. N'hésitez pas à contribuer !
+
+Tutoriel réalisé par [Ilearn(32)](https://github.com/Ilearn32) et complété par [Gawaboumga](https://github.com/Gawaboumga)
