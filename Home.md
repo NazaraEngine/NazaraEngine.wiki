@@ -30,7 +30,7 @@ Other tutorials:
 - [Les déplacements au clavier](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel-:-les-d%C3%A9placements-au-clavier-%5B2D%5D)
 - [L'Event Handler](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Utiliser-l'event-handler)
 - [Le scripting Lua](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel-:-Les-bases-du-scripting-en-Lua)
-- [Les States](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel-:-Les-states) (obsolète)
+- [Les States](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel-:-Les-states)
 - [Pong](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel:-Pong)
 
 [Snippets](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/Snippets-(Fran%C3%A7ais))
