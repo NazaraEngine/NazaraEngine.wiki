@@ -191,7 +191,7 @@ Ceci devrait convenir à la majorité des usages mais certaines personnes seraie
 ``` cpp
 bool GameState::Update(Ndk::StateMachine& fsm, float elapsedTime) 
 {
-    if (fsm.IsTopState(this))
+    if (fsm.IsTopState(this)) // If you want to make a dark souls-like, remove this condition ;-)
         world.Update(elapsedTime);
     if (menu_should_open) // Press on escape for example
         fsm.PushState(m_stateData.secondState);
