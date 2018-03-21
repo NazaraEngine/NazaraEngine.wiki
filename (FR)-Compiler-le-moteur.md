@@ -110,53 +110,29 @@ _Note: Pour l'instant, seuls les listes Debian et Archlinux sont disponibles, n'
 Toutefois, pour ceux qui utilise pacman, si vous souhaitez ajouter les lib en 32bit, vous devrez [ajouter le dépo \[Multilib\]](https://wiki.archlinux.org/index.php/multilib) et ajouter le préfix `lib32-` pour chaque paquet_
 
 #### Module Audio (OpenAL et libsndfile) 
- - avec apt:
-```bash
-sudo apt-get install libopenal-dev libsndfile1-dev
-```
- - avec pacman (nécessite d'être root)
-```bash
-pacman -S openal libsndfile
-```
+ - avec apt: `sudo apt-get install libopenal-dev libsndfile1-dev`
+ - avec pacman: `sudo pacman -S openal libsndfile`
 #### Module Plateforme (Freetype):
- - avec apt
-```bash
-sudo apt-get install libfreetype6-dev
-```
- - avec pacman (nécessite d'être root)
-```bash
-pacman -S freetype2
-```
+ - avec apt: `sudo apt-get install libfreetype6-dev`
+ - avec pacman: `sudo pacman -S freetype2`
 
 #### Module Utilitaire (XCB, X11):
- - avec apt
-```bash
-sudo apt-get install libxcb-cursor-dev libxcb-ewmh-dev libxcb-randr0-dev libxcb-icccm4-dev libxcb-keysyms1-dev libx11-dev
-```
- - avec pacman (nécessite d'être root)
-```bash
-pacman -S libxcb libx11
-```
+ - avec apt: `sudo apt-get install libxcb-cursor-dev libxcb-ewmh-dev libxcb-randr0-dev libxcb-icccm4-dev libxcb-keysyms1-dev libx11-dev`
+ - avec pacman: `sudo pacman -S libxcb libx11`
 
 #### Module de rendu OpenGL:
- - avec apt
-```bash
-sudo apt-get install mesa-common-dev libgl1-mesa-dev
-```
- - avec pacman (nécessite d'être root)
-```bash
-pacman -S mesa
-```
+ - avec apt: `sudo apt-get install mesa-common-dev libgl1-mesa-dev`
+ - avec pacman: `sudo pacman -S mesa`
 
 #### Plugin Assimp:
- - avec apt
-```bash
-sudo apt-get install libassimp-dev
-```
- - avec pacman (nécessite d'être root)
-```bash
-pacman -S assimp
-```
+ - avec apt: `sudo apt-get install libassimp-dev`
+ - avec pacman: `sudo pacman -S assimp`
+
+#### La commande d'installation en une (grande) ligne est donc:
+* Avec apt: `
+sudo apt-get install libopenal-dev libsndfile1-dev libfreetype6-dev libxcb-cursor-dev libxcb-ewmh-dev libxcb-randr0-dev libxcb-icccm4-dev libxcb-keysyms1-dev libx11-dev mesa-common-dev libgl1-mesa-dev libassimp-dev libopenal-dev libsndfile1-dev libfreetype6-dev libxcb-cursor-dev libxcb-ewmh-dev libxcb-randr0-dev 
+`
+* Avec pacman: `sudo pacman -S openal libsndfile freetype2 libxcb libx11 mesa assimp`
 
 Une fois les bons paquets installés, dirigez-vous vers le dossier build de Nazara (dans la console)
 ```bash
