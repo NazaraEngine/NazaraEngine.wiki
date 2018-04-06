@@ -153,8 +153,7 @@ Une fois la commande exécutée, un nouveau dossier gmake est apparu, contenant 
 
 ```bash
 cd gmake
-make -f NazaraExtlibs.make -j4
-make -f NazaraEngine.make -j4
+make -j4
 ```
 
 _Note: Par défaut, le moteur est compilé en debug avec l'architecture (32/64 bits) de votre système, vous pouvez sélectionner la configuration en la précisant lors du make, je vous invite à essayer de faire un `make -f NazaraEngine.make help`._
