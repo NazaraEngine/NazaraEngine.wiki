@@ -157,7 +157,8 @@ Le code équivalent en C++ est:
 ```cpp
 lua.GetGlobal("table_parente");
 lua.PushInteger(1);
-lua.GetTable();```
+lua.GetTable();
+```
 Il ne faut surtout pas utiliser `lua.GetField("1");`, puisque ce code C++ correspondrait en lua à `table_parente["1"]` et non pas `[1]`  
 
 Du coup, pour modifier la valeur de la table:
@@ -165,7 +166,8 @@ Du coup, pour modifier la valeur de la table:
 lua.GetGlobal("table_parente");
 lua.PushInteger(1);
 lua.PushXXX(...)
-lua.SetTable();```
+lua.SetTable();
+```
 (SetTable a comme argument par défaut -2)
 
 ## Appeler une fonction depuis Lua
