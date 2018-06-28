@@ -207,19 +207,17 @@ int main()
 
 		///////////////////////////////////////////////////////////////////////////////
 
-		Ndk::NodeComponent &comp = sprEntity->GetComponent<Ndk::NodeComponent>();
-
 		if (Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Right)) {
-			comp.Move(100.f * application.GetUpdateTime(), 0.f);
+			nodeComp.Move(100.f * application.GetUpdateTime(), 0.f);
 		}
 		if (Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Left)) {
-			comp.Move(-100.f * application.GetUpdateTime(), 0.f);
+			nodeComp.Move(-100.f * application.GetUpdateTime(), 0.f);
 		}
 		if (Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Up)) {
-			comp.Move(0.f, -100.f * application.GetUpdateTime());
+			nodeComp.Move(0.f, -100.f * application.GetUpdateTime());
 		}
 		if (Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Down)) {
-			comp.Move(0.f, 100.f * application.GetUpdateTime());
+			nodeComp.Move(0.f, 100.f * application.GetUpdateTime());
 		}
 
 		///////////////////////////////////////////////////////////////////////////////
