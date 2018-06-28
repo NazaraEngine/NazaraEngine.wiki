@@ -120,12 +120,12 @@ lua.PushGlobal("str", str);
 ```
 Et voilà ! La valeur de `i`, `b`, `f` et `str` sont accessible depuis Lua, mais attention, si on modifie la valeur en Lua, en C++, la valeur restera inchangée, puisqu'on lui donne une copie de la variable.
 
-(Il faut noter que `Nz::LuaInstance::PushGlobal` est juste un raccourci, voilà son contenu :
+Il faut noter que `Nz::LuaInstance::PushGlobal` est juste un raccourci, voilà son contenu :
 ```cpp
-Push<T>(std::forward<T>(arg)); // (arg est de type T&&)
+Push(std::forward<T>(arg)); // (arg est de type T&&)
 SetGlobal(name);
 ```
-)
+
 
 #### Passer un Handle de la variable
 Pour éviter cela, Nazara a une classe bien pratique : [`Nz::ObjectHandle`](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Core/ObjectHandle.hpp) qui prend un objet qui doit hériter de [`Nz::HandledObject`](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Core/HandledObject.hpp), mais cela signifie que seul les objets étant enfant de cette classe pourront avoir un `Handle` en Lua et éviter d'avoir une erreur de segmentation à cause de la durée de vie du pointeur/référence donné.
@@ -140,8 +140,33 @@ local entity = World:CreateEntity()
 ```
 (TODO : Oops, parler du bind des classes de Nazara avant cette partie)
 
-#### Donner une valeur à une table Lua
-...
+#### Modifier avec l'index lua
+TODO: mieux expliquer  
+On utilise Nz::LuaState::SetTable (https://www.lua.org/manual/5.3/manual.html#lua_settable) (et GetTable pour y accéder https://www.lua.org/manual/5.3/manual.html#lua_gettable)  
+Exemple:
+```lua
+table_parente =
+{
+    {
+        ...
+    }
+}
+```
+Ici la table dans `table_parente` est à l'index `1`. Ça veut dire que dans le code lua, on doit utiliser `table_parente[1]` pour y accéder  
+Le code équivalent en C++ est:
+```cpp
+lua.GetGlobal("table_parente");
+lua.PushInteger(1);
+lua.GetTable();```
+Il ne faut surtout pas utiliser `lua.GetField("1");`, puisque ce code C++ correspondrait en lua à `table_parente["1"]` et non pas `[1]`  
+
+Du coup, pour modifier la valeur de la table:
+```cpp
+lua.GetGlobal("table_parente");
+lua.PushInteger(1);
+lua.PushXXX(...)
+lua.SetTable();```
+(SetTable a comme argument par défaut -2)
 
 ## Appeler une fonction depuis Lua
 ... 
