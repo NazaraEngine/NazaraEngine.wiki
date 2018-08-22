@@ -130,7 +130,7 @@ Toutefois, pour ceux qui utilise pacman, si vous souhaitez ajouter les lib en 32
 
 #### La commande d'installation en une (grande) ligne est donc:
 * Avec apt: `
-sudo apt-get install libopenal-dev libsndfile1-dev libfreetype6-dev libxcb-cursor-dev libxcb-ewmh-dev libxcb-randr0-dev libxcb-icccm4-dev libxcb-keysyms1-dev libx11-dev mesa-common-dev libgl1-mesa-dev libassimp-dev libopenal-dev libsndfile1-dev libfreetype6-dev libxcb-cursor-dev libxcb-ewmh-dev libxcb-randr0-dev 
+sudo apt-get install libopenal-dev libsndfile1-dev libfreetype6-dev libxcb-cursor-dev libxcb-ewmh-dev libxcb-randr0-dev libxcb-icccm4-dev libxcb-keysyms1-dev libx11-dev mesa-common-dev libgl1-mesa-dev libassimp-dev
 `
 * Avec pacman: `sudo pacman -S openal libsndfile freetype2 libxcb libx11 mesa assimp`
 
