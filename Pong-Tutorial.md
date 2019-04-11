@@ -346,4 +346,4 @@ void GameState::AddKeyboard(Nz::RenderWindow& window)
 }
 ```
 
-Here, you should be able to play this wonderful game, congrulations !
+Here, you should be able to play this wonderful game, congratulations !
