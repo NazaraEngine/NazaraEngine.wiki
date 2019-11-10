@@ -48,16 +48,12 @@ Nous écrirons le code entre les 2 grandes lignes de commentaire.
 
 ## Création de la texture (material) et du sprite
 Tout d'abord, nous allons créer la **texture** de notre sprite, c'est-à-dire charger une image et l'appliquer.
-Pour cela, nous allons avoir besoin de créer une référence vers un objet de type `Material`.
+Pour cela, nous allons avoir besoin de créer une référence vers un objet de type `Material`, en indiquant qu'il doit être créé à partir de notre fichier :
 ``` cpp
-Nz::MaterialRef mat = Nz::Material::New();
+Nz::MaterialRef mat = Nz::Material::LoadFromFile("test.png"));
 ```
 
-Il faut ensuite charger l'image depuis le fichier : 
-```cpp
-mat->LoadFromFile("test.png");
-```
-> Notez qu'il est possible de charger l'image depuis la mémoire avec `loadFromMemory()`, mais cela ne sera pas abordé dans ce tutoriel
+> Notez qu'il est possible de charger l'image depuis la mémoire avec `LoadFromMemory()`, mais cela ne sera pas abordé dans ce tutoriel
 
 Notre _material_ étant créé, nous pouvons maintenant nous atteler au _sprite_ : 
 Comme pour la texture, nous allons créer une référence vers un objet de type sprite, au moyen d'un `SpriteRef`.
