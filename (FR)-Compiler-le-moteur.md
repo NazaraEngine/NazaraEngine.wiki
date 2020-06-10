@@ -106,34 +106,35 @@ Comme vous pouviez vous y attendre, ouvrez un shell !
 
 Avant de procéder à la compilation, il va nous falloir nous assurer que quelques paquets dont dépend le moteur sont bien présents, en voici la liste par module:
 
-_Note: Pour l'instant, seuls les listes Debian et Archlinux sont disponibles, n'hésitez pas à me contacter si vous voulez que j'ajoute la liste correspondante à un autre gestionnaire de paquet.
+_Note: Pour l'instant, seuls les listes Debian, Archlinux et Gentoo sont disponibles, n'hésitez pas à me contacter si vous voulez que j'ajoute la liste correspondante à un autre gestionnaire de paquet.
 Toutefois, pour ceux qui utilise pacman, si vous souhaitez ajouter les lib en 32bit, vous devrez [ajouter le dépo \[Multilib\]](https://wiki.archlinux.org/index.php/multilib) et ajouter le préfix `lib32-` pour chaque paquet_
 
 #### Module Audio (OpenAL et libsndfile) 
  - avec apt: `sudo apt-get install libopenal-dev libsndfile1-dev`
  - avec pacman: `sudo pacman -S openal libsndfile`
+ - avec portage: `sudo emerge media-libs/libsndfile media-libs/openal`
 #### Module Plateforme (Freetype):
  - avec apt: `sudo apt-get install libfreetype6-dev`
  - avec pacman: `sudo pacman -S freetype2`
-
+ - avec portage: `sudo emerge media-libs/freetype`
 #### Module Utilitaire (XCB, X11):
  - avec apt: `sudo apt-get install libxcb-cursor-dev libxcb-ewmh-dev libxcb-randr0-dev libxcb-icccm4-dev libxcb-keysyms1-dev libx11-dev`
  - avec pacman: `sudo pacman -S libxcb libx11`
-
+ - avec portage: `sudo emerge x11-libs/libxcb x11-libs/libX11`
 #### Module de rendu OpenGL:
  - avec apt: `sudo apt-get install mesa-common-dev libgl1-mesa-dev`
  - avec pacman: `sudo pacman -S mesa`
-
+ - avec portage: `sudo emerge media-libs/mesa`
 #### Plugin Assimp:
  - avec apt: `sudo apt-get install libassimp-dev`
  - avec pacman: `sudo pacman -S assimp`
-
+ - avec portage: `sudo emerge media-libs/assimp`
 #### La commande d'installation en une (grande) ligne est donc:
 * Avec apt: `
 sudo apt-get install libopenal-dev libsndfile1-dev libfreetype6-dev libxcb-cursor-dev libxcb-ewmh-dev libxcb-randr0-dev libxcb-icccm4-dev libxcb-keysyms1-dev libx11-dev mesa-common-dev libgl1-mesa-dev libassimp-dev
 `
 * Avec pacman: `sudo pacman -S openal libsndfile freetype2 libxcb libx11 mesa assimp`
-
+* Avec portage: `sudo emerge media-libs/assimp media-libs/mesa x11-libs/libX11 x11-libs/libxcb media-libs/freetype media-libs/libsndfile media-libs/openal`
 Une fois les bons paquets installés, dirigez-vous vers le dossier build de Nazara (dans la console)
 ```bash
 cd NazaraEngine/build
