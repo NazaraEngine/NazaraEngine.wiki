@@ -311,7 +311,7 @@ Le point d'origine du texte (et des sprites en général) étant le repère en h
 Rajoutez ce dernier bout de code avant la boucle :
 
 ```c++
-    Nz::Boxf textBox = graphicsComponent.GetBoundingVolume().aabb;
+    Nz::Boxf textBox = graphicsComponent.GetBoundingVolume(0).aabb;
     Nz::Vector2ui windowSize = mainWindow.GetSize();
     nodeComponent.SetPosition(windowSize.x / 2 - textBox.width / 2, windowSize.y / 2 - textBox.height / 2);
 ```
@@ -360,7 +360,7 @@ int main()
     Ndk::GraphicsComponent& graphicsComponent = text->AddComponent<Ndk::GraphicsComponent>();
     graphicsComponent.Attach(textSprite);
 
-    Nz::Boxf textBox = graphicsComponent.GetBoundingVolume().aabb;
+    Nz::Boxf textBox = graphicsComponent.GetBoundingVolume(0).aabb;
     Nz::Vector2ui windowSize = mainWindow.GetSize();
     nodeComponent.SetPosition(windowSize.x / 2 - textBox.width / 2, windowSize.y / 2 - textBox.height / 2);
 
