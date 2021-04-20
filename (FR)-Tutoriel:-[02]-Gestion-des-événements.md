@@ -110,8 +110,8 @@ Nous allons maintenant nous attacher à l'événement **OnKeyPressed** à l'aide
 		std::cout << Nz::Keyboard::GetKeyName(e.code) << std::endl;
 
 		// Profitons-en aussi pour nous donner un moyen de quitter le programme
-		if (e.code == Nz::Keyboard::Escape)
-			Ndk::Application::Instance()->Quit(); // Cette ligne casse la boucle Run() de l'application
+		if (Nz::Keyboard::IsKeyPressed(Nz::Keyboard::Scancode::Escape))
+                        Ndk::Application::Instance()->Quit(); // Cette ligne casse la boucle Run() de l'application
 	});
 ```
 
