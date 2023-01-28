@@ -2,117 +2,97 @@
 
 Ce tutoriel vous expliquera comment concevoir en quelques lignes à peine une application fenêtrée avec Nazara, disposant d'un monde régi par un ECS ainsi qu'un élément graphique.
 
-Nous allons utiliser ici deux bibliothèques distinctes : Nazara Engine (représenté par le namespace Nz) et Nazara Development Kit (NDK, représenté par le namespace Ndk).
+Nazara est un moteur modulaire, et le module que nous allons utiliser ici est NazaraGraphics, nous aurons donc besoin de celui-ci et ses dépendances (NazaraCore, NazaraUtility, NazaraPlatform et NazaraRenderer).
+
+Avec [xmake](https://xmake.io), ceci suffirait : 
+```lua
+add_repositories("nazara-repo https://github.com/NazaraEngine/xmake-repo.git")
+add_requires("nazaraengine", { debug = is_mode("debug") })
+
+set_runtimes(is_mode("debug") and "MDd" or "MD")
+
+target("NazaraProject")
+    add_files("src/main.cpp")
+    add_packages("nazaraengine", { components = {"graphics"} })
+```
 
 Nous partirons de ce code de base, courant en C++ :
 
 ```c++
-    #include <iostream>
+#include <iostream>
     
-    int main()
-    {
-        return EXIT_SUCCESS;
-    }
+int main()
+{
+    return EXIT_SUCCESS;
+}
 ```
 
-Pour commencer, nous allons instancier un objet de type `Ndk::Application` ; l'application représente la classe centrale du design de conception du NDK, et permet de gérer les fenêtres et _mondes_ de notre projet.
+Pour commencer, nous allons instancier un objet de type `Nz::Application` (du module Core), celui-ci est template et nous pouvons lui indiquer les modules que nous comptons utiliser pour qu'il les initialise, ici `Nz::Graphics` (du module Graphics).
 
 ```c++
-    #include <NDK/Application.hpp>
-    #include <iostream>
+#include <Nazara/Core.hpp>
+#include <Nazara/Graphics.hpp>
+#include <iostream>
     
-    int main()
-    {
-        Ndk::Application application;
-        return EXIT_SUCCESS;
-    }
+int main()
+{
+    Nz::Application<Nz::Graphics> app;
+    return app.Run();
+}
 ```
 
-**Attention :** Cette classe, bien qu'instanciée par l'utilisateur, ne peut exister qu'en un seul et unique exemplaire à un moment donné du programme.
+`Nz::Application` est également la classe qui va initialiser et libérer le moteur, ainsi que s'occuper de faire tourner l'application du début à la fin.  
+La façon la plus simple de l'utiliser (mais pas la seule) consiste à appeler sa méthode `Run` dès que tous les préparatifs sont effectués.
+Cette méthode va faire tourner une boucle infinie, si vous exécutez le code maintenant vous risquez de voir un coeur de processeur tourner à fond.
 
-_Note : Il vous est également possible d'hériter de la classe Ndk::Application pour concevoir votre propre classe personnalisée._
+De base, une application ne fait pas grand chose, mais nous allons pouvoir lui rajouter des composants (`ApplicationComponent`), ceux-ci permettent de remplir les différentes fonctions dont nous avons besoin, encore une fois de façon modulaire.
 
-L'application est également la classe qui va initialiser et libérer le moteur, implicitement, lors de sa création et destruction.
+Dans cet exemple, comme nous souhaitons ouvrir une fenêtre, nous allons rajouter un `AppWindowingComponent` et lui demander d'en ouvrir une pour nous.
+Rajoutez le header `#include <Nazara/Platform/AppWindowingComponent.hpp>` pour y avoir accès et rajoutez ceci avant le `return`:
+```cpp
+    auto& windowing = app.AddComponent<Nz::AppWindowingComponent>();
+```
 
-La prochaine étape qui nous intéresse consiste à créer une fenêtre, cela se fait aisément :
+Ceci rajoute un composant applicatif permettant de s'occuper du fenêtrage et de récupérer une référence dessus. C'est via ce composant que nous allons pouvoir gérer toutes les fenêtres (ou plus souvent, l'unique fenêtre) de notre application.
 
+La prochaine étape qui nous intéresse consiste à créer une fenêtre, cela se fait aisément en utilisant le composant :
 ```c++
-    Nz::RenderWindow& mainWindow = application.AddWindow<Nz::RenderWindow>();
-    mainWindow.Create(Nz::VideoMode(800, 600), "Test");
+    Nz::Window& mainWindow = windowing.CreateWindow(Nz::VideoMode(1280, 720), "Tut01 - Hello world");
 ```
 
-La première ligne demande à notre application d'instancier un objet fenêtre de type `Nz::RenderWindow` (étant donné que nous désirons effectuer un rendu à l'intérieur). Cette classe faisant partie du module de rendu de Nazara, nous n'oublierons pas d'inclure `Nazara/Renderer.hpp`.  
-La seconde ligne va créer la fenêtre en question en précisant des paramètres comme le mode vidéo (définissant la taille de rendu de la fenêtre, c'est-à-dire sans les bordures), ainsi que son titre et accessoirement d'autres choses que nous ne définirons pas ici.
-
-Créer la fenêtre de cette façon rend l'application propriétaire de la fenêtre, ce qui nous libère de sa gestion mémoire et nous offre d'autres avantages que nous verrons par la suite.
-
-_Note : Il vous est également possible de construire la fenêtre via son constructeur en passant des arguments à la méthode `AddWindow`._
+Cette  ligne va créer la fenêtre en question en précisant des paramètres comme le mode vidéo (définissant la taille de rendu de la fenêtre, c'est-à-dire sans compter les bordures), ainsi que son titre et optionnellement les flags de style (présence de bordure, possibilité de la redimensionner, etc.).
 
 Nous obtenons donc le code suivant :
 
 ```c++
-    #include <Nazara/Renderer.hpp>
-    #include <NDK/Application.hpp>
-    #include <iostream>
+#include <Nazara/Core.hpp>
+#include <Nazara/Graphics.hpp>
+#include <Nazara/Platform/AppWindowingComponent.hpp>
+#include <iostream>
     
-    int main()
-    {
-        Ndk::Application application;
+int main()
+{
+    Nz::Application<Nz::Graphics> app;
 
-        Nz::RenderWindow& mainWindow = application.AddWindow<Nz::RenderWindow>();
-        mainWindow.Create(Nz::VideoMode(800, 600, 32), "Test");
+    auto& windowing = app.AddComponent<Nz::AppWindowingComponent>();
+    Nz::Window& mainWindow = windowing.CreateWindow(Nz::VideoMode(1280, 720), "Tut01 - Hello world");
 
-        return EXIT_SUCCESS;
-    }
+    return app.Run();
+}
 ```
 
-Si vous exécutez ce bout de code, vous aurez peut-être la chance de voir une fenêtre apparaître brièvement pour être refermée immédiatement après, à cause de la fin de notre application.
+Normalement en exécutant ce bout de code, vous devriez voir apparaitre une fenêtre de la taille et du titre demandés, que vous pouvez redimensionner, déplacer, et fermer (ce qui ferma l'application). Tout ceci est grâce au `Nz::AppWindowingComponent`.
 
-En rajoutant un appel bloquant comme `std::getchar();` après la création de notre fenêtre, celle-ci resterait mais ne serait pas très réactive, en effet notre programme ne dispose d'aucune boucle principale !
+![](https://i.snipboard.io/1HWXuC.jpg)
 
-_Note: Tout programme graphique contient une boucle principale, responsable de la gestion des événements mais aussi du rendu de l'application._
+Évidemment, peu de gens se contentent d'une fenêtre vide, et nous allons vouloir obtenir un rendu dedans, et pour ce faire nous allons rajouter une scène pour gérer une caméra et des entités de façon plus générale.
 
-Nous allons donc simplement rajouter ce bout de code à notre programme, après la création de la fenêtre :
+Pour tout ceci, le moteur s'intègre facilement avec [EnTT](https://github.com/skypjack/entt) (attention à bien utiliser la même version que celle du moteur - vérifiez les releases).  
+EnTT est un ECS (Entity-Component-System), qui permet de gérer des _entités_ (vides) à laquelles on peut rattacher à la volée des _composants_ qui vont être gérés par des _systèmes_, il s'agit d'une façon très populaire de gérer les entités dans le monde du jeu vidéo.
 
-```c++
-        while (application.Run())
-        {
-            mainWindow.Display();
-        }
-```
+_Note: Il est tout à fait possible d'utiliser le moteur avec un autre ECS (ou même sans ECS) via l'interface plus bas niveau du moteur, ce n'est pas exposé dans ce tutoriel pour des mesures de simplicité._
 
-Nous voyons donc notre boucle `while` itérant sur la méthode `Ndk::Application::Run` ; cette fonction renvoie `true` tant que l'application est ouverte et fait beaucoup de choses pour nous simplifier la vie (par exemple mettre à jour les mondes et traiter les événements de la fenêtre).
-
-Le contenu de notre boucle est donc constitué d'une seule ligne, servant à signaler à la fenêtre que nous avons terminé d'afficher notre image (c'est à ce moment-là par exemple que le double-buffering est effectué, ce n'est pas grave si ça ne vous dit rien).
-
-Si nous exécutons notre application nous avons désormais une fenêtre restant ouverte suffisamment longtemps pour pouvoir la fermer, ce qui est déjà un grand pas en soi !
-
-```c++
-    #include <Nazara/Renderer.hpp>
-    #include <NDK/Application.hpp>
-    #include <iostream>
-    
-    int main()
-    {
-        Ndk::Application application;
-
-        Nz::RenderWindow& mainWindow = application.AddWindow<Nz::RenderWindow>();
-        mainWindow.Create(Nz::VideoMode(800, 600, 32), "Test");
-
-        while (application.Run())
-        {
-            mainWindow.Display();
-        }
-
-        return EXIT_SUCCESS;
-    }
-```
-
-![](http://i.snag.gy/cex7x.jpg)
-
-La prochaine étape consiste à afficher quelque chose dans cette fenêtre, et donc à créer une scène.
-
-_Une scène est une représentation logique de ce qui est contenu dans votre programme. Nazara n'a pas la solution de "scène" en soi mais plutôt de "mondes", chaque monde contenant ses entités._
+-- Adaptation à suivre ici
 
 Nous allons donc rajouter un monde à notre programme, rajoutez donc ces deux lignes avant la boucle principale :
 
