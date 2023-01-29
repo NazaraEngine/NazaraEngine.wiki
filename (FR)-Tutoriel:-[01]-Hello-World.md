@@ -83,286 +83,300 @@ int main()
 
 Normalement en exécutant ce bout de code, vous devriez voir apparaitre une fenêtre de la taille et du titre demandés, que vous pouvez redimensionner, déplacer, et fermer (ce qui ferma l'application). Tout ceci est grâce au `Nz::AppWindowingComponent`.
 
-![](https://i.snipboard.io/1HWXuC.jpg)
+![image](https://user-images.githubusercontent.com/3002461/215321047-bb849679-c4fe-4339-9fda-39f59d771784.png)
 
-Évidemment, peu de gens se contentent d'une fenêtre vide, et nous allons vouloir obtenir un rendu dedans, et pour ce faire nous allons rajouter une scène pour gérer une caméra et des entités de façon plus générale.
+Évidemment, peu de gens se contentent d'une fenêtre vide, et nous allons vouloir obtenir un rendu dedans, et pour ce faire nous allons rajouter un "monde" pour gérer une caméra et des entités de façon plus générale.
 
+Dans la terminologie utilisée par Nazara, un monde est l'endroit où existent et évoluent les entités.  
 Pour tout ceci, le moteur s'intègre facilement avec [EnTT](https://github.com/skypjack/entt) (attention à bien utiliser la même version que celle du moteur - vérifiez les releases).  
+
 EnTT est un ECS (Entity-Component-System), qui permet de gérer des _entités_ (vides) à laquelles on peut rattacher à la volée des _composants_ qui vont être gérés par des _systèmes_, il s'agit d'une façon très populaire de gérer les entités dans le monde du jeu vidéo.
 
-_Note: Il est tout à fait possible d'utiliser le moteur avec un autre ECS (ou même sans ECS) via l'interface plus bas niveau du moteur, ce n'est pas exposé dans ce tutoriel pour des mesures de simplicité._
+_Note: Il est tout à fait possible d'utiliser le moteur avec une autre bibliothèque qu'EnTT via l'interface plus bas niveau du moteur, ce n'est pas exposé dans ce tutoriel pour des mesures de simplicité._
 
--- Adaptation à suivre ici
+Commençons par rajouter le composant gérant les mondes à notre application, `Nz::AppEntitySystemComponent`, et demandons-lui ensuite de nous créer un monde utilisant EnTT, un `Nz::EnttWorld`.
 
-Nous allons donc rajouter un monde à notre programme, rajoutez donc ces deux lignes avant la boucle principale :
-
-```c++
-        Ndk::World& world = application.AddWorld();
-        world.GetSystem<Ndk::RenderSystem>().SetGlobalUp(Nz::Vector3f::Down());
+```cpp
+    auto& ecs = app.AddComponent<Nz::AppEntitySystemComponent>();
+    auto& world = ecs.AddWorld<Nz::EnttWorld>();
 ```
 
-La première ligne va créer notre monde de la même façon que notre fenêtre, en rendant l'application propriétaire.  
-Quant à la seconde ligne, ne vous en préoccupez pas pour le moment, elle est très utile lorsque l'objectif est d'effectuer un rendu 2D car elle inverse le repère Y, mais ce n'est pas utile à savoir pour l'instant.
+Nous pouvons de cette façon créer plusieurs mondes dans une même application, mais cela est rarement nécessaire et nous pouvons nous contenter d'un seul pour le moment.
 
-Si vous exécutez de nouveau l'application le seul changement que vous percevrez est que l'intérieur de la fenêtre est devenu noir, signe d'un changement en réalité beaucoup plus profond dans notre application : des systèmes ont été créés et sont maintenant mis à jour à chaque tour de boucle !
+Notre monde est pour l'instant vide, nous allons lui ajouter un **système**.  
+Dans un ECS, un système est notamment responsable de la mise à jour des entités, ils représentent la partie rendu, physique, audio, etc. de notre scène.
 
-_Note : Les systèmes sont l'un des trois composants majeurs d'un ECS (d'où le nom Entity-Component-System) qui est le système gérant la scène dans le moteur. Les systèmes sont responsables de la mise à jour de la scène à chaque image pour un groupe d'entités._
-
-Comme nous n'avons pour le moment aucune entité dans notre monde, rien n'est affiché. Cependant le système de rendu (ajouté par défaut lors de la création du monde) va remplir l'image à chaque tour de boucle avec ce qu'il peut afficher : rien du tout.
-
-![](http://i.snag.gy/O32bi.jpg)
-
-La première chose nécessaire dans une scène est un point de vue, autrement dit une caméra, et comme tout est une entité dans un ECS nous devons en créer une première !
-
-```c++
-Ndk::EntityHandle viewEntity = world.CreateEntity();
+Comme nous souhaitons afficher quelque chose sur notre scène, nous allons ajouter le `Nz::RenderSystem`, responsable de toute la partie affichage.
+```cpp
+    auto& renderSystem = world.AddSystem<Nz::RenderSystem>();
 ```
 
-_Note : Nous récupérons un EntityHandle au lieu d'une référence ou d'un pointeur : la différence est qu'un EntityHandle se met à jour si l'entité bouge de position en mémoire (ce qui peut arriver à la création d'une autre entité) ou si elle est détruite._
+À ce stade, rien ne change, il ne nous manque plus que deux choses pour obtenir le rendu tant désiré : 
+1. Préparer la fenêtre pour recevoir un rendu.
+2. Créer une caméra
 
-Notre entité nouvellement créée ne contient absolument rien, elle est assimilable à un nombre (que vous pouvez récupérer avec `viewEntity->GetId()`) sans autre information. Nous devons lui rajouter des **composants** pour stocker des informations et développer une utilité à travers le monde via des **systèmes** chargés de s'occuper des entités possédant certains composants.  
-Cette architecture s'appelle un **ECS** (Entity-Component-System), fonctionnant par composition à l'exécution plutôt que par héritage, selon l'approche classique.
+Pour la première étape, nous allons devoir créer une *swapchain* pour notre fenêtre, derrière ce mot compliqué se cache en réalité simplement la surface de rendu que la carte graphique va pouvoir utiliser pour afficher quelque chose. En clair c'est une façon de rendre visible notre fenêtre au GPU.
 
-La grande majorité des entités que vous allez créer dans n'importe quelle scène de votre application nécessite un NodeComponent, qui donne notamment une position dans l'espace à votre entité, ainsi qu'un système permettant l'héritage.
-
-La syntaxe pour ajouter un composant est celle-ci :
-
-```c++
-viewEntity->AddComponent<Ndk::NodeComponent>();
+C'est aussi simple que de rajouter cette ligne:
+```cpp
+    Nz::WindowSwapchain& windowSwapchain = renderSystem.CreateSwapchain(mainWindow);
 ```
 
-La fonction renvoie une référence vers le composant nouvellement créé, nous ne l'utiliserons pas ici car nous n'avons rien à configurer au niveau de la position de l'espace de notre caméra dans cet exemple. Veuillez cependant prendre note que cette référence n'est pas faite pour être conservée car elle peut être invalidée dès la prochaine mise à jour du monde (pour des raisons techniques, les composants peuvent être amenés à se déplacer en mémoire).  
-Si vous désirez garder une référence persistante vers un composant, utilisez la classe `Ndk::NodeComponentHandle` (nom du composant suffixé de "Handle").
+Mais pour obtenir un rendu, il nous faut avant tout préciser le point de vue de notre monde, ce qui permettra au RenderSystem de savoir quoi afficher et où l'afficher.
 
-Le deuxième et dernier composant que nous ajouterons à cette entité est lié à la fonction que nous souhaitons lui donner : un `CameraComponent`.  
-Ce composant est utilisé par le système de rendu (souvenez-vous, le `RenderSystem`) en association avec le `NodeComponent` pour donner toutes les informations utiles à notre rendu.
+Nous allons donc maintenant créer la caméra, qui va être une entité de notre monde.
 
-Ajoutez donc le code suivant :
-
-```c++
-Ndk::CameraComponent& viewer = viewEntity->AddComponent<Ndk::CameraComponent>();
-viewer.SetTarget(&mainWindow);
-viewer.SetProjectionType(Nz::ProjectionType_Orthogonal);
+```cpp
+    entt::handle cameraEntity = world.CreateEntity();
 ```
 
-La première ligne va, sans grande surprise, créer et ajouter le composant à notre entité, mais les lignes suivantes sont plus intéressantes : `viewer.SetTarget(&mainWindow);` va préciser la cible du rendu, c'est-à-dire l'endroit où sera envoyé le résultat du rendu par la carte graphique, dans notre cas nous désirons afficher le résultat sur notre fenêtre.
+Félicitations, vous avez votre première entité !
 
-_Note : La différence entre une fenêtre `Window` et `RenderWindow` est que cette dernière peut être utilisée pour afficher le rendu, mais il est également possible d'effectuer du rendu sans l'afficher directement via la classe `RenderTexture` : cela s'appelle le Render-To-Texture, ou RTT, nous verrons cette fonctionnalité plus en détail dans un autre tutoriel._
+_Note : dans un ECS tel qu'EnTT, chaque entité n'est rien de plus qu'un identifiant numérique unique, et il nous faudrait passer par le monde, `entt::registry`, pour la manipuler. `entt::handle` est une petite surcouche permettant de nous simplifier la vie avec des fonctions membres._
 
-La troisième et dernière ligne, `viewer.SetProjectionType(Nz::ProjectionType_Orthogonal);`, va spécifier que nous voulons une _projection_ orthogonale (au lieu d'une projection en perspective par défaut) ; je vous invite à vous renseigner sur les matrices de projection si vous souhaitez plus de détails, sinon souvenez-vous juste qu'il faut le préciser si nous voulons un rendu bi-dimensionnel.
+Notre entité nouvellement créée ne contient absolument rien à part un identifiant unique. Pour faire en sorte qu'elle nous serve de caméra, nous devons lui rajouter des **composants** pour stocker des informations et permettre aux **systèmes** de les manipuler.  
 
-```c++
+Le premier composant qui nous intéresse (pour une grande partie des entités) est le `NodeComponent`, celui-ci donne une position/rotation/etc. à notre entité (et nous permet même de l'attacher à d'autres entités). Dans notre cas nous allons laisser la caméra à sa position par défaut (en zéro).
+
+Nous pouvons donc simplement ajouter une position à notre caméra comme ceci:  
+```cpp
+    cameraEntity.emplace<Nz::NodeComponent>();
+```
+
+Et pour vraiment en faire une entité digne du nom de caméra, ajoutons-lui maintenant un `CameraComponent`, contrairement au `NodeComponent` celui-ci nécessite des paramètres de construction, à savoir la cible du rendu (notre swapchain) et le type de projection utilisée (si ce terme vous parait obscur, sachez qu'on utilise le plus généralement une projection orthographique en 2D et une projection de type perspective en 3D).
+
+Ajoutez donc ceci.
+```cpp
+    auto& cameraComponent = cameraEntity.emplace<Nz::CameraComponent>(&windowSwapchain, Nz::ProjectionType::Orthographic);
+    cameraComponent.UpdateClearColor(Nz::Color(0.46f, 0.48f, 0.84f, 1.f));
+```
+
+Si vous n'étiez pas familiers avec les ECS, vous voici en plein dedans ! Ils permettent notamment une très grande flexibilité, chaque entité pouvant être associées à tous les composants désirés en fonction des comportements souhaités.
+
+La première ligne rajoute un `CameraComponent` à notre entité en lui passant les paramètres évoqués plus haut et récupère une référence dessus.  
+La seconde ligne change une propriété de notre caméra pour que nous ayons un fond plus beau que du noir.
+
+![image](https://user-images.githubusercontent.com/3002461/215321015-a1eb4d61-fb59-451c-921e-cb880aa23aeb.png)
+
+Et voilà ce que vous devriez obtenir à ce stade : 
+```cpp
+#include <Nazara/Core.hpp>
+#include <Nazara/Graphics.hpp>
+#include <Nazara/Platform/AppWindowingComponent.hpp>
 #include <Nazara/Renderer.hpp>
 #include <Nazara/Utility.hpp>
-#include <NDK/Application.hpp>
-#include <NDK/Components.hpp>
-#include <NDK/Systems.hpp>
 #include <iostream>
 
 int main()
 {
-    Ndk::Application application;
+    // Mise en place de l'application, de la fenêtre et du monde
+    Nz::Application<Nz::Graphics> app;
 
-    Nz::RenderWindow& mainWindow = application.AddWindow<Nz::RenderWindow>();
-    mainWindow.Create(Nz::VideoMode(800, 600, 32), "Test");
+    auto& windowing = app.AddComponent<Nz::AppWindowingComponent>();
+    Nz::Window& mainWindow = windowing.CreateWindow(Nz::VideoMode(1280, 720), "Tut01 - Hello world");
 
-    Ndk::World& world = application.AddWorld();
-    world.GetSystem<Ndk::RenderSystem>().SetGlobalUp(Nz::Vector3f::Down());
+    auto& ecs = app.AddComponent<Nz::AppEntitySystemComponent>();
+    auto& world = ecs.AddWorld<Nz::EnttWorld>();
 
-    Ndk::EntityHandle viewEntity = world.CreateEntity();
-    viewEntity->AddComponent<Ndk::NodeComponent>();
+    auto& renderSystem = world.AddSystem<Nz::RenderSystem>();
+    Nz::WindowSwapchain& windowSwapchain = renderSystem.CreateSwapchain(mainWindow);
 
-    Ndk::CameraComponent& viewer = viewEntity->AddComponent<Ndk::CameraComponent>();
-    viewer.SetTarget(&mainWindow);
-    viewer.SetProjectionType(Nz::ProjectionType_Orthogonal);
-
-    while (application.Run())
+    // Création de la caméra
+    entt::handle cameraEntity = world.CreateEntity();
     {
-        mainWindow.Display();
+        cameraEntity.emplace<Nz::NodeComponent>();
+
+        auto& cameraComponent = cameraEntity.emplace<Nz::CameraComponent>(&windowSwapchain, Nz::ProjectionType::Orthographic);
+        cameraComponent.UpdateClearColor(Nz::Color(0.46f, 0.48f, 0.84f, 1.f));
     }
 
-    return EXIT_SUCCESS;
+    return app.Run();
 }
 ```
+
+_Note : remarquez que j'ai mis le paramétrage de la caméra dans son propre bloc (scope), ceci est pour isoler les références récupérées sur les composants de nos entités, car ils peuvent s'invalider très vite dans un ECS. Ne stockez donc jamais une référence sur un composant dans un ECS, à la place récupérez-la avec la méthode `.get<Type>();` au moment où vous en avez besoin._
+
+Que de lignes pour obtenir une simple couleur me direz-vous ! Mais toute cette complexité se justifie par le fait que nous avons préparé notre application à gérer des entités et rendre quelque chose en utilisant la carte graphique, car cette couleur vient bien du GPU qui l'affiche ensuite dans notre fenêtre.
 
 Nous avons presque terminé. Maintenant que nous avons de quoi afficher, il ne nous manque que quelque chose à afficher !  
 Pour perpétuer la belle tradition des hello worlds, nous allons afficher à l'écran du texte.
 
 Pour ce faire, nous aurons besoin de deux nouvelles classes dédiées à la gestion des textes d'un point de vue graphique. Rassurez-vous, elles sont plutôt simples :
 * **Nz::SimpleTextDrawer :** Le dessinateur, c'est cette classe qui est responsable de positionner chaque lettre au bon endroit, de leur appliquer une couleur, une taille, etc.
-* **Nz::TextSprite :** Le sprite textuel, c'est lui qui va afficher le texte que nous lui aurons associé. Cette classe fait partie du module graphique et nous l’inclurons donc.
+* **Nz::TextSprite :** Le sprite textuel, c'est lui qui va afficher le texte que nous lui aurons associé.
 
-_Note : `SimpleTextDrawer` n'est qu'une implémentation d'un TextDrawer, faite pour gérer un texte d'une même police, couleur, taille et style. Plus tard nous verrons la classe `RichTextDrawer`, faite pour mélanger plusieurs polices, styles, etc. ensemble._
+_Note : `SimpleTextDrawer` n'est qu'une implémentation d'un TextDrawer, faite pour gérer un texte d'une même police, couleur, taille et style. Plus tard nous verrons la classe `RichTextDrawer`, faite pour mélanger plusieurs polices, styles, etc. sur un même texte._
 
-Rajoutons donc ces deux lignes :
-
-```c++
-    Nz::TextSpriteRef textSprite = Nz::TextSprite::New();
-    textSprite->Update(Nz::SimpleTextDrawer::Draw("Hello world !", 72));
+Commençons par décrire notre texte à l'aide d'un `SimpleTextDrawer`:
+```cpp
+    Nz::SimpleTextDrawer textDrawer;
+    textDrawer.SetText("Hello world !");
+    textDrawer.SetCharacterSize(72);
+    textDrawer.SetOutlineThickness(4.f);
 ```
 
-La première ligne va récupérer une référence (`TextSpriteRef` étant un alias de `ObjectRef<TextSprite>`), un pointeur intelligent à compteur (équivalent au shared_ptr) sur notre objet nouvellement créé.  
-La seconde ligne va sans surprise faire appel à notre drawer pour dessiner le texte et recevoir le résultat.
+Ici nous décrivons un texte "Hello world !" de taille 72 pixels, avec une bordure de 4 pixels. L'ordre des appels n'a ici aucune importance.  
+N'hésitez pas à vous amuser à changer diverses propriétés pour votre texte pour expérimenter.
 
-_Note : Un TextDrawer n'a pas besoin de vivre aussi longtemps que le TextSprite, à vrai dire le TextDrawer n'est utilisé par le TextSprite qu'au moment de l'appel à `TextSprite::Update`._
+Pour afficher ce texte, nous allons maintenant créer un `TextSprite` et lui donner notre texte : 
 
-Comme nous avons juste besoin de notre `SimpleTextDrawer` une seule fois, nous pouvons utiliser la méthode statique `Draw` pour récupérer une instance à usage unique. Cependant il peut être utile parfois de conserver cette instance (attention, notre TextSprite ne possède que des informations brutes pour la carte graphique ; les informations de couleur, de police et même le texte affiché ne peuvent être récupérés qu'au niveau du `TextDrawer`).
-
-Cette méthode statique possède la signature suivante :
-
-```c++
-static SimpleTextDrawer Draw(const String& str, unsigned int characterSize, UInt32 style = TextStyle_Regular, const Color& color = Color::White);
+```cpp
+    std::shared_ptr<Nz::TextSprite> textSprite = std::make_shared<Nz::TextSprite>();
+    textSprite->Update(textDrawer);
 ```
 
-Je vous invite donc à changer les paramètres utilisés à votre guise !
+La première ligne instancie un TextSprite via un shared_ptr (c'est important), et la seconde lui dit de se mettre à jour par rapport à notre drawer pour dessiner le texte et recevoir le résultat.
+
+_Note : Un TextDrawer n'a pas besoin de vivre aussi longtemps que le TextSprite, à vrai dire le TextDrawer n'est utilisé par le TextSprite qu'au moment de l'appel à `TextSprite::Update`. Mais cela peut être utile de garder votre TextDrawer si vous souhaitez appliquer des modifications par la suite, notre TextSprite ne possède que des informations brutes pour la carte graphique ; les informations de couleur, de police et même le texte affiché ne peuvent être récupérés qu'au niveau du `TextDrawer`._
 
 Maintenant que nous avons quelque chose à afficher, il nous reste une dernière étape : créer une entité pour afficher notre texte, vous connaissez le début :
 
 ```c++
-    Ndk::EntityHandle text = world.CreateEntity();
-    Ndk::NodeComponent& nodeComponent = text->AddComponent<Ndk::NodeComponent>();
+    entt::handle textEntity = world.CreateEntity();
+
+    auto& nodeComponent = textEntity.emplace<Nz::NodeComponent>();
 ```
 
-Nous gardons une référence sur notre composant, elle nous sera utile pour la suite.
+Nous gardons une référence sur le NodeComponent, elle nous sera utile pour la suite.
 
-Rajoutons maintenant un composant graphique, c'est-à-dire un `Ndk::GraphicsComponent`. Ce composant très simple est un point d'ancrage sur lequel nous pouvons attacher la plupart des choses pouvant être affichées à l'écran, qui font partie de la catégorie des **représentables instanciés** (un même objet pouvant être attachés à un nombre illimité d'entités,  nous verrons tout ceci plus en détail dans un autre tutoriel), dont le `TextSprite` fait partie.
+Le composant que nous allons maintenant rajouter est celui servant à l'affichage, c'est-à-dire un `GraphicsComponent`. Ce composant très simple est un point d'ancrage sur lequel nous pouvons attacher la plupart des choses pouvant être affichées à l'écran, qui font partie de la catégorie des **représentables instanciés** (un même objet pouvant être attachés à un nombre illimité d'entités,  nous verrons tout ceci plus en détail dans un autre tutoriel), dont le `TextSprite` fait partie (et la raison pour laquelle nous avons utilisé un `std::shared_ptr`.
 
 Rajoutez donc ce code :
 
 ```c++
-    Ndk::GraphicsComponent& graphicsComponent = text->AddComponent<Ndk::GraphicsComponent>();
-    graphicsComponent.Attach(textSprite);
+    auto& gfxComponent = textEntity.emplace<Nz::GraphicsComponent>();
+    gfxComponent.AttachRenderable(textSprite);
 ```
 
 Et observez le résultat !
 
 ```c++
+##include <Nazara/Core.hpp>
 #include <Nazara/Graphics.hpp>
+#include <Nazara/Platform/AppWindowingComponent.hpp>
 #include <Nazara/Renderer.hpp>
 #include <Nazara/Utility.hpp>
-#include <NDK/Application.hpp>
-#include <NDK/Components.hpp>
-#include <NDK/Systems.hpp>
-#include <NDK/World.hpp>
 #include <iostream>
 
 int main()
 {
-    Ndk::Application application;
+    // Mise en place de l'application, de la fenêtre et du monde
+    Nz::Application<Nz::Graphics> app;
 
-    Nz::RenderWindow& mainWindow = application.AddWindow<Nz::RenderWindow>();
-    mainWindow.Create(Nz::VideoMode(800, 600, 32), "Test");
+    auto& windowing = app.AddComponent<Nz::AppWindowingComponent>();
+    Nz::Window& mainWindow = windowing.CreateWindow(Nz::VideoMode(1280, 720), "Tut01 - Hello world");
 
-    Ndk::World& world = application.AddWorld();
-    world.GetSystem<Ndk::RenderSystem>().SetGlobalUp(Nz::Vector3f::Down());
+    auto& ecs = app.AddComponent<Nz::AppEntitySystemComponent>();
+    auto& world = ecs.AddWorld<Nz::EnttWorld>();
 
+    auto& renderSystem = world.AddSystem<Nz::RenderSystem>();
+    Nz::WindowSwapchain& windowSwapchain = renderSystem.CreateSwapchain(mainWindow);
 
-    Ndk::EntityHandle viewEntity = world.CreateEntity();
-    viewEntity->AddComponent<Ndk::NodeComponent>();
-
-    Ndk::CameraComponent& viewer = viewEntity->AddComponent<Ndk::CameraComponent>();
-    viewer.SetTarget(&mainWindow);
-    viewer.SetProjectionType(Nz::ProjectionType_Orthogonal);
-
-
-    Nz::TextSpriteRef textSprite = Nz::TextSprite::New();
-    textSprite->Update(Nz::SimpleTextDrawer::Draw("Hello world !", 72));
-
-    Ndk::EntityHandle text = world.CreateEntity();
-    Ndk::NodeComponent& nodeComponent = text->AddComponent<Ndk::NodeComponent>();
-
-    Ndk::GraphicsComponent& graphicsComponent = text->AddComponent<Ndk::GraphicsComponent>();
-    graphicsComponent.Attach(textSprite);
-
-    while (application.Run())
+    // Création de la caméra
+    entt::handle cameraEntity = world.CreateEntity();
     {
-        mainWindow.Display();
+        cameraEntity.emplace<Nz::NodeComponent>();
+
+        auto& cameraComponent = cameraEntity.emplace<Nz::CameraComponent>(&windowSwapchain, Nz::ProjectionType::Orthographic);
+        cameraComponent.UpdateClearColor(Nz::Color(0.46f, 0.48f, 0.84f, 1.f));
     }
 
-    return EXIT_SUCCESS;
+    // Création d'un texte
+    Nz::SimpleTextDrawer textDrawer;
+    textDrawer.SetText("Hello world !");
+    textDrawer.SetCharacterSize(72);
+    textDrawer.SetOutlineThickness(4.f);
+
+    std::shared_ptr<Nz::TextSprite> textSprite = std::make_shared<Nz::TextSprite>();
+    textSprite->Update(textDrawer);
+
+    entt::handle textEntity = world.CreateEntity();
+    {
+        auto& nodeComponent = textEntity.emplace<Nz::NodeComponent>();
+
+        auto& gfxComponent = textEntity.emplace<Nz::GraphicsComponent>();
+        gfxComponent.AttachRenderable(textSprite);
+    }
+
+    return app.Run();
 }
 ```
 
-![](http://i.snag.gy/21ZM2.jpg)
+![image](https://user-images.githubusercontent.com/3002461/215322490-ec1ba3e1-aaef-4f68-bb97-b73528b7bfe5.png)
 
 Enfin quelque chose à l'écran !  
-Le point d'origine du texte (et des sprites en général) étant le repère en haut à gauche, notre texte se retrouve collé au coin de la fenêtre. Voyons si nous pouvons arranger ça.
+Le point d'origine du texte (et des sprites en général) étant le repère en bas à gauche, notre texte se retrouve collé au coin de la fenêtre. Voyons si nous pouvons arranger ça.
 
-Rajoutez ce dernier bout de code avant la boucle :
+Rajoutez ce dernier bout de code après avoir attaché le texte au GraphicsComponent :
 
 ```c++
-    Nz::Boxf textBox = graphicsComponent.GetBoundingVolume(0).aabb;
-    Nz::Vector2ui windowSize = mainWindow.GetSize();
-    nodeComponent.SetPosition(windowSize.x / 2 - textBox.width / 2, windowSize.y / 2 - textBox.height / 2);
+        Nz::Boxf textBox = textSprite->GetAABB();
+        Nz::Vector2ui windowSize = mainWindow.GetSize();
+        nodeComponent.SetPosition(windowSize.x / 2 - textBox.width / 2, windowSize.y / 2 - textBox.height / 2);
 ```
 
-Ce qu'il fait est clair, nous récupérons l'AABB du composant graphique de notre entité, c'est-à-dire la 'boite' qui englobe tout ce que nous affichons. Nous nous servons ensuite des dimensions de notre texte et de la fenêtre pour positionner le texte exactement au centre de celle-ci.
+Ce qu'il fait est clair, nous récupérons l'AABB (Axis-Aligned Bounding Box) du composant graphique de notre entité, c'est-à-dire la 'boite' qui l'englobe (et qui contient donc sa taille). Nous nous servons ensuite des dimensions de notre texte et de la fenêtre pour positionner le texte exactement au centre de celle-ci.
 
-![](http://i.snag.gy/8ZzA2.jpg)
+![image](https://user-images.githubusercontent.com/3002461/215322972-49f19f94-dbf3-4a6f-a7b7-b475c5911120.png)
 
 Avec notre code final :
 
 ```c++
+#include <Nazara/Core.hpp>
 #include <Nazara/Graphics.hpp>
+#include <Nazara/Platform/AppWindowingComponent.hpp>
 #include <Nazara/Renderer.hpp>
 #include <Nazara/Utility.hpp>
-#include <NDK/Application.hpp>
-#include <NDK/Components.hpp>
-#include <NDK/Systems.hpp>
-#include <NDK/World.hpp>
 #include <iostream>
 
 int main()
 {
-    Ndk::Application application;
+    // Mise en place de l'application, de la fenêtre et du monde
+    Nz::Application<Nz::Graphics> app;
 
-    Nz::RenderWindow& mainWindow = application.AddWindow<Nz::RenderWindow>();
-    mainWindow.Create(Nz::VideoMode(800, 600, 32), "Test");
+    auto& windowing = app.AddComponent<Nz::AppWindowingComponent>();
+    Nz::Window& mainWindow = windowing.CreateWindow(Nz::VideoMode(1280, 720), "Tut01 - Hello world");
 
-    Ndk::World& world = application.AddWorld();
-    world.GetSystem<Ndk::RenderSystem>().SetGlobalUp(Nz::Vector3f::Down());
+    auto& ecs = app.AddComponent<Nz::AppEntitySystemComponent>();
+    auto& world = ecs.AddWorld<Nz::EnttWorld>();
 
+    auto& renderSystem = world.AddSystem<Nz::RenderSystem>();
+    Nz::WindowSwapchain& windowSwapchain = renderSystem.CreateSwapchain(mainWindow);
 
-    Ndk::EntityHandle viewEntity = world.CreateEntity();
-    viewEntity->AddComponent<Ndk::NodeComponent>();
-
-    Ndk::CameraComponent& viewer = viewEntity->AddComponent<Ndk::CameraComponent>();
-    viewer.SetTarget(&mainWindow);
-    viewer.SetProjectionType(Nz::ProjectionType_Orthogonal);
-
-
-    Nz::TextSpriteRef textSprite = Nz::TextSprite::New();
-    textSprite->Update(Nz::SimpleTextDrawer::Draw("Hello world !", 72));
-
-    Ndk::EntityHandle text = world.CreateEntity();
-    Ndk::NodeComponent& nodeComponent = text->AddComponent<Ndk::NodeComponent>();
-
-    Ndk::GraphicsComponent& graphicsComponent = text->AddComponent<Ndk::GraphicsComponent>();
-    graphicsComponent.Attach(textSprite);
-
-    Nz::Boxf textBox = graphicsComponent.GetBoundingVolume(0).aabb;
-    Nz::Vector2ui windowSize = mainWindow.GetSize();
-    nodeComponent.SetPosition(windowSize.x / 2 - textBox.width / 2, windowSize.y / 2 - textBox.height / 2);
-
-    while (application.Run())
+    // Création de la caméra
+    entt::handle cameraEntity = world.CreateEntity();
     {
-        mainWindow.Display();
+        cameraEntity.emplace<Nz::NodeComponent>();
+
+        auto& cameraComponent = cameraEntity.emplace<Nz::CameraComponent>(&windowSwapchain, Nz::ProjectionType::Orthographic);
+        cameraComponent.UpdateClearColor(Nz::Color(0.46f, 0.48f, 0.84f, 1.f));
     }
 
-    return EXIT_SUCCESS;
+    // Création d'un texte
+    Nz::SimpleTextDrawer textDrawer;
+    textDrawer.SetText("Hello world !");
+    textDrawer.SetCharacterSize(72);
+    textDrawer.SetOutlineThickness(4.f);
+
+    std::shared_ptr<Nz::TextSprite> textSprite = std::make_shared<Nz::TextSprite>();
+    textSprite->Update(textDrawer);
+
+    entt::handle textEntity = world.CreateEntity();
+    {
+        auto& nodeComponent = textEntity.emplace<Nz::NodeComponent>();
+
+        auto& gfxComponent = textEntity.emplace<Nz::GraphicsComponent>();
+        gfxComponent.AttachRenderable(textSprite);
+
+        Nz::Boxf textBox = textSprite->GetAABB();
+        Nz::Vector2ui windowSize = mainWindow.GetSize();
+        nodeComponent.SetPosition(windowSize.x / 2 - textBox.width / 2, windowSize.y / 2 - textBox.height / 2);
+    }
+
+    return app.Run();
 }
 ```
 
 ***
 
-## Bonus
-
-Notre fond noir étant un peu triste, voici une ligne vous permettant de changer sa couleur :
-
-```c++
-    world.GetSystem<Ndk::RenderSystem>().SetDefaultBackground(Nz::ColorBackground::New(Nz::Color(117, 122, 214)));
-```
-
-Je vous invite à expérimenter comme bon vous semble !
-  
 [(FR) Tutoriel: [02] Gestion des événements](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel:-%5B02%5D-Gestion-des-%C3%A9v%C3%A9nements)
