@@ -9,6 +9,8 @@ Avec [xmake](https://xmake.io), ceci suffirait :
 add_repositories("nazara-repo https://github.com/NazaraEngine/xmake-repo.git")
 add_requires("nazaraengine", { debug = is_mode("debug") })
 
+add_rules("mode.debug", "mode.release")
+
 set_runtimes(is_mode("debug") and "MDd" or "MD")
 
 target("NazaraProject")
