@@ -88,6 +88,6 @@ xrepo_target_packages(example-bin nazaraengine)
 
 # Conclusion
 
-Maintenant que le moteur est compilé et que vous avez sous la main un projet fonctionnel, nous pouvons commencer à apprendre la façon dont on se sert du moteur, je vous recommande d'étudier les démos qui contiennent souvent des commentaires (en français) expliquant ce qui est fait, mais l'étape la plus facile est encore de suivre le tutoriel.
+Maintenant que le moteur est compilé et que vous avez sous la main un projet fonctionnel, nous pouvons commencer à apprendre la façon dont on se sert du moteur, je vous recommande d'étudier les démos qui contiennent souvent des commentaires expliquant ce qui est fait, mais l'étape la plus facile est encore de suivre le tutoriel.
 
-[(FR) Tutoriel: [01] Hello World](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel:-%5B01%5D-Hello-World)
+[(FR) Tutoriel: [01] Hello World](https://github.com/NazaraEngine/NazaraEngine/wiki/(FR)-Tutoriel:-%5B01%5D-Hello-World)
