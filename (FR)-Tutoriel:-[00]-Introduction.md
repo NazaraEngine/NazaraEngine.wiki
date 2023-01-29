@@ -45,6 +45,7 @@ add_repositories("nazara-repo https://github.com/NazaraEngine/xmake-repo.git")
 add_requires("nazaraengine", { debug = is_mode("debug") })
 
 set_runtimes(is_mode("debug") and "MDd" or "MD")
+set_languages("c++17")
 
 target("NazaraProject")
     add_files("src/main.cpp")
@@ -76,8 +77,8 @@ include(${CMAKE_BINARY_DIR}/xrepo.cmake)
 
 xrepo_package("nazaraengine")
 
-set_property(TARGET NazaraProject  PROPERTY
-  MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+set_property(TARGET NazaraProject PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+set_property(TARGET NazaraProject PROPERTY CXX_STANDARD 17)
 
 add_executable(NazaraProject "")
 target_sources(NazaraProject PRIVATE
