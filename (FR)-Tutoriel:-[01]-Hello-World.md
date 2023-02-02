@@ -382,4 +382,4 @@ int main()
 
 ***
 
-[(FR) Tutoriel: [02] Gestion des événements](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel:-%5B02%5D-Gestion-des-%C3%A9v%C3%A9nements)
+[(FR) Tutoriel: [02] Signaux et gestion des événements](https://github.com/NazaraEngine/NazaraEngine/wiki/(FR)-Tutoriel:-%5B02%5D-Signaux-et-gestion-des-événements)
