@@ -21,47 +21,42 @@ La première étape consiste à mettre en place les bases. Nous commencerons par
 Ensuite, créons un fichier "main.cpp" qui contiendra le minimum nécessaire pour notre application. En l'état, nous aurons une [application](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/SDK/include/NDK/Application.hpp) qui propose une simplification de certains points liés à la gestion du moteur. Une [fenêtre](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/include/Nazara/Renderer/RenderWindow.hpp) pour afficher nos éléments. Un [monde](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/SDK/include/NDK/World.hpp) qui contiendra nos entités (la balle et les deux raquettes, ...) et qui propose un paradigme lié aux systèmes à composantes d'entités, très utile dans la conception et la réalisation de jeux vidéo. Ainsi qu'une [caméra](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/SDK/include/NDK/Components/CameraComponent.hpp) pour filmer nos éléments.
 
 ```cpp
-#include <NDK/Application.hpp>
-#include <NDK/Components.hpp>
-#include <Nazara/Renderer/RenderWindow.hpp>
+#include <Nazara/Core.hpp>
+#include <Nazara/Graphics.hpp>
+#include <Nazara/Platform/AppWindowingComponent.hpp>
+#include <Nazara/Utility.hpp>
+#include <Nazara/Renderer.hpp>
 
 int main()
 {
-	Ndk::Application app;
+	Nz::Application<Nz::Graphics> app;
 
-	// We add a window to our application
-	Nz::RenderWindow& window = app.AddWindow<Nz::RenderWindow>();
-	// It will be (800, 600) pixels with 32 bit depth (full color)
-	if (!window.Create(Nz::VideoMode(800, 600, 32), "Pong"))
-	{
-		NazaraError("Failed to create window. See NazaraLog.log for further informations");
-		return EXIT_FAILURE;
-	}
-	// We limit ourselves to the vertical sync to avoid overconsume cpu
-	window.EnableVerticalSync(true);
+    // We add a window to our application
+	auto& windowing = app.AddComponent<Nz::AppWindowingComponent>();
+    // It will be (1280, 720) pixels with
+	Nz::Window& mainWindow = windowing.CreateWindow(Nz::VideoMode(1280, 720), "Pong");
+	
+    // We add an ecs which will handle the entities
+	auto& ecs = app.AddComponent<Nz::AppEntitySystemComponent>();
+    // We add the world which will handle the entities
+	auto& world = ecs.AddWorld<Nz::EnttWorld>();
 
-	// We add the world which will handle the entities
-	Ndk::World& world = app.AddWorld();
-	// To render in 2D mode
-	world.GetSystem<Ndk::RenderSystem>().SetGlobalUp(Nz::Vector3f::Down());
+    // We add a velocity system which will be usefull later
+	auto& velocitySystem = world.AddSystem<Nz::VelocitySystem>();
+	
+    // We add a render system which will render our entities
+	auto& renderSystem = world.AddSystem<Nz::RenderSystem>();
+	Nz::WindowSwapchain& windowSwapchain = renderSystem.CreateSwapchain(mainWindow);
 
-	// We create our 2D camera which will render in our window
-	Ndk::EntityHandle camera(world.CreateEntity());
-	// We need to add a position to the entity
-	camera->AddComponent<Ndk::NodeComponent>();
-	// And, of course, say that it is a special entity to film
-	Ndk::CameraComponent& CameraComponent = camera->AddComponent<Ndk::CameraComponent>();
-	CameraComponent.SetProjectionType(Nz::ProjectionType_Orthogonal); // 2D view (by default 3D)
-	CameraComponent.SetTarget(&window); // We say to broadcast what we film to that window
+    // We create our 2D camera which will render in our window
+	entt::handle cameraEntity = world.CreateEntity();
+	
+	cameraEntity.emplace<Nz::NodeComponent>();
+    // And, of course, say that it is a special entity to film
+	Nz::CameraComponent& cameraComponent = cameraEntity.emplace<Nz::CameraComponent>(&windowSwapchain, Nz::ProjectionType::Orthographic);
 
-	// We make it run
-	while (app.Run())
-	{
-		// We update the window
-		window.Display();
-	}
-
-	return EXIT_SUCCESS;
+    // We make it run
+	return app.Run();
 }
 ```
 
@@ -74,60 +69,47 @@ Il est rare qu'un jeu ne soit composé que d'un seul état. On a souvent une ban
 Ici, nous allons juste avoir besoin d'un seul état: "GameState" qui représentera notre pong. On peut donc remplacer notre boucle principale par ceci:
 
 ```cpp
-	// We add our state machine with the newly created GameState
-	Ndk::StateMachine fsm(std::make_shared<GameState>(world, window));
+// We add our state machine with the newly created GameState
+Nz::StateMachine fsm{ std::make_shared<GameState>(world, mainWindow)};
 
-	// We make it run
-	while (app.Run())
-	{
-		// We update the state machine which will ensure that our states are updated
-		if (!fsm.Update(app.GetUpdateTime()))
-		{
-			NazaraError("Failed to update state machine.");
-			return EXIT_FAILURE;
-		}
+app.AddUpdaterFunc([&](Nz::Time elapsedTime) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(1000 / 240));
 
-		window.Display();
-	}
+    // We update the state machine which will ensure that our states are updated
+    if (!fsm.Update(elapsedTime)) {
+        NazaraError("Failed to update state machine");
+        app.Quit();
+    }
+});
 ```
 
-Maintenant, demandons-nous ce que contiendra cet état. Le plus logique serait cette balle ainsi que les deux raquettes mais, prévoyons tout de même de garder la taille de la fenêtre afin de savoir où placer nos éléments:
+Maintenant, demandons-nous ce que contiendra cet état. Le plus logique serait cette balle ainsi que les deux raquettes mais, prévoyons tout de même de garder la taille de la fenêtre afin de savoir où placer nos éléments. Nous allons donc créer notre state dans un nouveau fichier qu'on placera dans ``State/GameState.hpp``
 
 ```cpp
 #pragma once
 
-#ifndef NAZARA_EXAMPLES_DEMOPONG_GAMESTATE_HPP
-#define NAZARA_EXAMPLES_DEMOPONG_GAMESTATE_HPP
+#include <Nazara/Core.hpp>
+#include <Nazara/Platform/Window.hpp>
 
-#include <NDK/Entity.hpp>
-#include <NDK/State.hpp>
-#include <NDK/StateMachine.hpp>
-#include <NDK/World.hpp>
-#include <Nazara/Math/Vector2.hpp>
-#include <Nazara/Renderer/RenderWindow.hpp>
-
-class GameState : public Ndk::State
+class GameState : public Nz::State
 {
-	public:
-		GameState(Ndk::World& world, Nz::RenderWindow& window);
+public:
+    GameState(Nz::EnttWorld& world, Nz::Window& window);
+    void Enter(Nz::StateMachine& fsm) override;
+    void Leave(Nz::StateMachine& fsm) override;
+    bool Update(Nz::StateMachine& fsm, Nz::Time elapsedTime) override;
 
-		void Enter(Ndk::StateMachine& fsm) override;
+private:
+    // Helper function to create our different entities
+    entt::handle CreateEntity(Nz::EnttWorld& world, const Nz::Vector2f& position, const std::string& imageName);
+	
+    entt::handle m_ball;
+	entt::handle m_leftPad;
+	entt::handle m_rightPad;
 
-		void Leave(Ndk::StateMachine& fsm) override;
-
-		bool Update(Ndk::StateMachine& fsm, float elapsedTime) override;
-
-	private:
-		// Helper function to create our different entities
-		Ndk::EntityHandle CreateEntity(Ndk::World& world, const Nz::Vector2f& position, const Nz::String& imageName);
-
-		Ndk::EntityHandle m_ball;
-		Ndk::EntityHandle m_leftPad;
-		Ndk::EntityHandle m_rightPad;
-		const Nz::Vector2f m_windowSize;
+	const Nz::Vector2f m_windowSize;
+    Nz::EnttWorld& m_world;
 };
-
-#endif // NAZARA_EXAMPLES_DEMOPONG_GAMESTATE_HPP
 ```
 
 La définition de cette classe est un peu plus technique, nous donnerons le code en expliquant les passages:
@@ -135,60 +117,67 @@ La définition de cette classe est un peu plus technique, nous donnerons le code
 ```cpp
 #include "GameState.hpp"
 
-#include <NDK/Components.hpp>
 #include <Nazara/Graphics/Sprite.hpp>
+#include <Nazara/Platform/Window.hpp>
+#include <Nazara/Utility.hpp>
+#include <Nazara/Graphics.hpp>
+
+#include <iostream>
+#include <format>
 
 // It is not a good practice to do that but it is intended to be simple
-const Nz::Vector2f PAD_SIZE = Nz::Vector2f(10.f, 40.f);
-const Nz::Vector2f BALL_SIZE = Nz::Vector2f(10.f, 10.f);
+const Nz::Vector2f PAD_SIZE					= Nz::Vector2f(10.f, 40.f);
+const Nz::Vector2f BALL_SIZE				= Nz::Vector2f(10.f, 10.f);
+const Nz::Vector2f HOZIRONTAL_BORD_SIZE     = Nz::Vector2f(1280.f, 10.f);
+const Nz::Vector2f VERTICAL_BORD_SIZE       = Nz::Vector2f(10.f, 720.f);
 
-GameState::GameState(Ndk::World& world, Nz::RenderWindow& window) :
-State(),
-m_windowSize(window.GetSize())
-{
-	// We create our entities at their respective positions, ball is centered and pads are set to left and right
+GameState::GameState(Nz::EnttWorld& world, Nz::Window& window) : State(), m_windowSize(window.GetSize()), m_world(world){
+    // We create our entities at their respective positions, ball is centered and pads are set to left and right
 	m_ball = CreateEntity(world, m_windowSize / 2.f - BALL_SIZE / 2.f, "Ball");
-	m_leftPad = CreateEntity(world, Nz::Vector2f(0.f, m_windowSize.y / 2.f - PAD_SIZE.y / 2.f), "Pad");
-	m_rightPad = CreateEntity(world, Nz::Vector2f(m_windowSize.x - PAD_SIZE.x, m_windowSize.y / 2.f - PAD_SIZE.y / 2.f), "Pad");
+	m_leftPad = CreateEntity(world, Nz::Vector2f(10.f, m_windowSize.y / 2.f - PAD_SIZE.y / 2.f), "Pad");
+	m_rightPad = CreateEntity(world, Nz::Vector2f(m_windowSize.x - PAD_SIZE.x - 10, m_windowSize.y / 2.f - PAD_SIZE.y / 2.f), "Pad");
 }
 
-void GameState::Enter(Ndk::StateMachine& fsm)
+void GameState::Enter(Nz::StateMachine& fsm)
 {
 }
 
-void GameState::Leave(Ndk::StateMachine& fsm)
+void GameState::Leave(Nz::StateMachine& fsm)
 {
 }
 
-bool GameState::Update(Ndk::StateMachine& fsm, float elapsedTime)
+bool GameState::Update(Nz::StateMachine& fsm, Nz::Time elapsedTime)
 {
 	return true;
 }
 
-Ndk::EntityHandle GameState::CreateEntity(Ndk::World& world, const Nz::Vector2f& position, const Nz::String& name)
-{
-	// We create a new entity
-	Ndk::EntityHandle entity = world.CreateEntity();
-	// We set the position (which is part of the node component, like the rotation or the scale)
-	Ndk::NodeComponent& nodeComponent = entity->AddComponent<Ndk::NodeComponent>();
+entt::handle GameState::CreateEntity(Nz::EnttWorld& world, const Nz::Vector2f& position, const std::string& name) {
+    // We create a new entity
+	entt::handle entity = world.CreateEntity();
+    // We set the position (which is part of the node component, like the rotation or the scale)
+	Nz::NodeComponent& nodeComponent = entity.emplace<Nz::NodeComponent>();
 	nodeComponent.SetPosition(position);
 
-	// We want to represent our entity
-	Ndk::GraphicsComponent& graphicsComponent = entity->AddComponent<Ndk::GraphicsComponent>();
-	// So we create a sprite, which is a simple 2D element (like a rectangle)
-	Nz::SpriteRef sprite = Nz::Sprite::New();
-	if (name == "Pad")
-	{
+    // We want to represent our entity
+	Nz::GraphicsComponent& graphicsComponent = entity.emplace<Nz::GraphicsComponent>();
+    // So we create a sprite, which is a simple 2D element (like a rectangle)
+	auto materialInstance = Nz::Graphics::Instance()->GetDefaultMaterials().basicMaterial->Instantiate();
+	std::shared_ptr<Nz::Sprite> sprite = std::make_shared<Nz::Sprite>(materialInstance);
+
+	if (name == "Pad") {
 		sprite->SetSize(PAD_SIZE);
-		sprite->SetColor(Nz::Color::White);
+		sprite->SetColor(Nz::Color(1.f, 1.f, 1.f));
 	}
-	else
-	{
+	else if (name == "Ball"){
 		sprite->SetSize(BALL_SIZE);
-		sprite->SetColor(Nz::Color::Red);
+		sprite->SetColor(Nz::Color(1.f, 0.f, 0.f));
 	}
-	// Now we attach the sprite on the entity such that our ball is red and our pads are white
-	graphicsComponent.Attach(sprite);
+    // Now we attach the sprite on the entity such that our ball is red and our pads are white
+	graphicsComponent.AttachRenderable(sprite);
+
+    // The entity is now ready to be moved
+	Nz::VelocityComponent& velocityComponent = entity.emplace<Nz::VelocityComponent>();
+	
 	return entity;
 }
 ```
@@ -197,48 +186,35 @@ Vous devriez être en mesure de voir une fenêtre noire sur laquelle se trouve u
 
 ## Physique
 
-Pour le moment, rien ne bouge, c'est un peu triste. Nous allons tout d'abord modifier la création de nos entités afin d'y inclure cette notion. Il faut d'abord se donner des identifiants pour chaque catégorie d'entités (balle, raquette et bord), afin de les traiter d'un même lot d'un point de vue physique, et que l'on nommera "X_COLLISION_ID" et qui auront pour valeur un entier (choisi au hasard). Brièvement, il suffit de rajouter deux composantes à notre entité afin d'y inclure les notions de physiques ([CollisionComponent2D](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/SDK/include/NDK/Components/CollisionComponent2D.hpp) pour la partie statique et [PhysicsComponent2D](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/SDK/include/NDK/Components/PhysicsComponent2D.hpp) pour celle dynamique). 
+Pour le moment, rien ne bouge, c'est un peu triste. Nous allons tout d'abord modifier la création de nos entités afin d'y inclure cette notion. Pour cela nous allons faire nous même le moteur physique du jeu. Même si nous aurions pu utilisé Chipmunk2D
 
 ```cpp
-Ndk::EntityHandle GameState::CreateBaseEntity(Ndk::World& world, const Nz::Vector2f& position)
-{
-	Ndk::EntityHandle entity = world.CreateEntity();
-	Ndk::NodeComponent& nodeComponent = entity->AddComponent<Ndk::NodeComponent>();
+entt::handle GameState::CreateBaseEntity(Nz::EnttWorld& world, const Nz::Vector2f& position) {
+	entt::handle entity = world.CreateEntity();
+	Nz::NodeComponent& nodeComponent = entity.emplace<Nz::NodeComponent>();
 	nodeComponent.SetPosition(position);
 	return entity;
 }
 
-Ndk::EntityHandle GameState::CreateEntity(Ndk::World& world, const Nz::Vector2f& position, const Nz::String& name)
-{
-	Ndk::EntityHandle entity = CreateBaseEntity(world, position);
+entt::handle GameState::CreateEntity(Nz::EnttWorld& world, const Nz::Vector2f& position, const std::string& name) {
+	entt::handle entity = CreateBaseEntity(world, position);
 
-	Ndk::GraphicsComponent& graphicsComponent = entity->AddComponent<Ndk::GraphicsComponent>();
-	Nz::SpriteRef sprite = Nz::Sprite::New();
-	// We define a collision box for our entities
-	Nz::BoxCollider2DRef collision = Nz::BoxCollider2D::New(Nz::Vector2f::Zero());
-	if (name == "Pad")
-	{
+	Nz::GraphicsComponent& graphicsComponent = entity.emplace<Nz::GraphicsComponent>();
+	auto materialInstance = Nz::Graphics::Instance()->GetDefaultMaterials().basicMaterial->Instantiate();
+	std::shared_ptr<Nz::Sprite> sprite = std::make_shared<Nz::Sprite>(materialInstance);
+
+	if (name == "Pad") {
 		sprite->SetSize(PAD_SIZE);
-		sprite->SetColor(Nz::Color::White);
-		// We set it to the good size and put the corresponding "collision id"
-		collision = Nz::BoxCollider2D::New(Nz::Rectf(Nz::Vector2f::Zero(), PAD_SIZE));
-		collision->SetCollisionId(PAD_COLLISION_ID);
+		sprite->SetColor(Nz::Color(1.f, 1.f, 1.f));
 	}
-	else
-	{
+	else if (name == "Ball"){
 		sprite->SetSize(BALL_SIZE);
-		sprite->SetColor(Nz::Color::Red);
-		// Same here
-		collision = Nz::BoxCollider2D::New(Nz::Rectf(Nz::Vector2f::Zero(), BALL_SIZE));
-		collision->SetCollisionId(BALL_COLLISION_ID);
+		sprite->SetColor(Nz::Color(1.f, 0.f, 0.f));
 	}
-	graphicsComponent.Attach(sprite);
 
-	// We add the component of collision, which represents something immobile but which interacts in the world
-	// Typically, the ground, the walls, or the things like that
-	entity->AddComponent<Ndk::CollisionComponent2D>(collision);
-	// But we also add a component of physics, which implies that it will not be immobile during the whole time
-	entity->AddComponent<Ndk::PhysicsComponent2D>();
+	graphicsComponent.AttachRenderable(sprite);
+
+	Nz::VelocityComponent& velocityComponent = entity.emplace<Nz::VelocityComponent>();
 	return entity;
 }
 ```
@@ -249,77 +225,127 @@ Il va également être utile de définir une petite fonction pour remettre la ba
 // Called from constructor
 void GameState::ResetBall()
 {
-	Ndk::PhysicsComponent2D& physicsComponent2D = m_ball->GetComponent<Ndk::PhysicsComponent2D>();
-	physicsComponent2D.SetPosition(m_windowSize / 2.f - BALL_SIZE / 2.f);
+	Nz::NodeComponent& nodeComponent = m_ball.get<Nz::NodeComponent>();
+	nodeComponent.SetPosition(m_windowSize / 2.f - BALL_SIZE / 2.f);
 	// This is not a good practice to use "std::rand()"
 	bool leftOrRight = std::rand() % 2;
 	// We make our ball go between an angle of -45° to +45° or 135° to 225°
 	float angle = std::rand() % 90 - 45.f;
 	if (leftOrRight)
 		angle += 180.f;
-	physicsComponent2D.SetVelocity(100.f * Nz::Vector2f(std::cos(Nz::FromDegrees(angle)), -std::sin(Nz::FromDegrees(angle))));
+    //We are getting the VelocityComponent
+	Nz::VelocityComponent& velocityComponent = m_ball.get<Nz::VelocityComponent>();
+    velocityComponent.UpdateLinearVelocity(500.f * Nz::Vector2f(std::cos(Nz::DegreeToRadian(angle)), -std::sin(Nz::DegreeToRadian(angle))));
 }
 ```
 
-Tout ceci est très bien, mais il ne faudrait pas oublier de définir les limites de notre terrain. Pour cela, nous allons définir quatre entités, deux définissant les murs en haut et en bas et qui ne font rien de particulier, et deux pour ceux à gauche et à droite qui vont signaler une sortie du terrain.
+Tout ceci est très bien, mais il ne faudrait pas oublier de définir les limites de notre terrain. Pour cela, nous allons définir quatre entités, deux définissant les murs en haut et en bas et qui ne font rien de particulier, et deux pour ceux à gauche et à droite qui vont signaler une sortie du terrain. N'oubliez pas de définir ces 4 entités dans le .hpp
 
 ```cpp
-// Called from constructor
-void GameState::AddBorders(Ndk::World& world)
-{
-	const float borderSize = 100.f;
-	// Horizontal borders are straightforward
-	Ndk::EntityHandle upperBord = CreateBaseEntity(world, Nz::Vector2f(0.f, -borderSize));
-	Ndk::EntityHandle lowerBord = CreateBaseEntity(world, Nz::Vector2f(0.f, m_windowSize.y));
-	Nz::BoxCollider2DRef horizontalBorder = Nz::BoxCollider2D::New(Nz::Rectf(0.f, 0.f, m_windowSize.x, borderSize));
-	upperBord->AddComponent<Ndk::CollisionComponent2D>(horizontalBorder);
-	lowerBord->AddComponent<Ndk::CollisionComponent2D>(horizontalBorder);
+GameState::GameState(Nz::EnttWorld& world, Nz::Window& window) : State(), m_windowSize(window.GetSize()), m_world(world){
+	m_ball = CreateEntity(world, m_windowSize / 2.f - BALL_SIZE / 2.f, "Ball");
+	m_leftPad = CreateEntity(world, Nz::Vector2f(10.f, m_windowSize.y / 2.f - PAD_SIZE.y / 2.f), "Pad");
+	m_rightPad = CreateEntity(world, Nz::Vector2f(m_windowSize.x - PAD_SIZE.x - 10, m_windowSize.y / 2.f - PAD_SIZE.y / 2.f), "Pad");
 
-	// Vertical borders will be bound ball reset and later to score
-	Ndk::EntityHandle leftBord = CreateBaseEntity(world, Nz::Vector2f(-borderSize, 0.f));
-	Ndk::EntityHandle rightBord = CreateBaseEntity(world, Nz::Vector2f(m_windowSize.x, 0.f));
-	Nz::BoxCollider2DRef verticalBorder = Nz::BoxCollider2D::New(Nz::Rectf(0, 0.f, borderSize, m_windowSize.y));
-	// Do not forget to define that it a special kind of physical object
-	verticalBorder->SetCollisionId(BORDER_COLLISION_ID);
-	leftBord->AddComponent<Ndk::CollisionComponent2D>(verticalBorder);
-	rightBord->AddComponent<Ndk::CollisionComponent2D>(verticalBorder);
+    //We're adding our new entitites
+	m_upperBord = CreateEntity(world, Nz::Vector2f(0, m_windowSize.y - 10), "HorizontalBorder");
+	m_lowerBord = CreateEntity(world, Nz::Vector2f(0, 0), "HorizontalBorder");
+	m_rightBord = CreateEntity(world, Nz::Vector2f(m_windowSize.x - 10.f, 0), "VerticalBorder");
+	m_leftBord = CreateEntity(world, Nz::Vector2f(0, 0), "VerticalBorder");
+	
+	ResetBall();
+}
+
+entt::handle GameState::CreateEntity(Nz::EnttWorld& world, const Nz::Vector2f& position, const std::string& name) {
+	entt::handle entity = CreateBaseEntity(world, position);
+
+	Nz::GraphicsComponent& graphicsComponent = entity.emplace<Nz::GraphicsComponent>();
+	auto materialInstance = Nz::Graphics::Instance()->GetDefaultMaterials().basicMaterial->Instantiate();
+	std::shared_ptr<Nz::Sprite> sprite = std::make_shared<Nz::Sprite>(materialInstance);
+
+	if (name == "Pad") {
+		sprite->SetSize(PAD_SIZE);
+		sprite->SetColor(Nz::Color(1.f, 1.f, 1.f));
+	}
+	else if (name == "Ball"){
+		sprite->SetSize(BALL_SIZE);
+		sprite->SetColor(Nz::Color(1.f, 0.f, 0.f));
+	}
+	else if (name == "HorizontalBorder") {
+		sprite->SetSize(HOZIRONTAL_BORD_SIZE);
+        //Grey Color
+		sprite->SetColor(Nz::Color(0.741, 0.765, 0.780));
+	}
+	else if (name == "VerticalBorder") {
+		sprite->SetSize(VERTICAL_BORD_SIZE);
+        //Grey Color
+		sprite->SetColor(Nz::Color(0.741, 0.765, 0.780));
+	}
+	graphicsComponent.AttachRenderable(sprite);
+
+	Nz::VelocityComponent& velocityComponent = entity.emplace<Nz::VelocityComponent>();
+	
+	return entity;
 }
 ```
 
-Maintenant que nous avons tous nos éléments en place, il suffit de relier une collision entre notre balle et les bords de but à la fonction pour réinitialiser la balle. Ainsi que de faire rebondir la balle lorsqu'elle rencontre une des raquettes.
+Maintenant que nous avons tous nos éléments en place, il suffit de relier une collision entre notre balle et les bords de but à la fonction pour réinitialiser la balle. Ainsi que de faire rebondir la balle lorsqu'elle rencontre une des raquettes. N'oubliez pas d'ajouter ``CheckPhysics()`` Dans la méthode ``Update(Nz::StateMachine& fsm, Nz::Time elapsedTime)``
 
 ```cpp
-// Called from constructor
-void GameState::AddCallbacks(Ndk::World& world)
-{
-	Ndk::PhysicsSystem2D& physicsSystem2D = world.GetSystem<Ndk::PhysicsSystem2D>();
-	Nz::PhysWorld2D& physWorld = physicsSystem2D.GetWorld();
+//This function check if two objects are in collision
+bool isInCollision(entt::handle& obj1, entt::handle& obj2) {
+	auto nodeComponentObj1 = obj1.get<Nz::NodeComponent>();
+	auto PosObj1 = nodeComponentObj1.GetPosition();
+	
+	auto nodeComponentObj2 = obj2.get<Nz::NodeComponent>();
+	auto PosObj2 = nodeComponentObj2.GetPosition();
+	
+	auto graphicsComponentObj1 = obj1.get<Nz::GraphicsComponent>();
+	auto BoxObj1 = graphicsComponentObj1.GetAABB();
 
-	// We add a callback to the physical motor between the ball and the borders
-	Nz::PhysWorld2D::Callback callbackBallBorder;
-	// When collision is done, we reset the ball
-	callbackBallBorder.postSolveCallback = [this](Nz::PhysWorld2D& w, Nz::RigidBody2D& ball, Nz::RigidBody2D& border, void* userdata) -> void {
+	auto graphicsComponentObj2 = obj2.get<Nz::GraphicsComponent>();
+	auto BoxObj2 = graphicsComponentObj2.GetAABB();
+
+	if (PosObj1.x <= PosObj2.x + BoxObj2.width && PosObj1.x + BoxObj1.width>= PosObj2.x) {
+		if (PosObj1.y <= PosObj2.y + BoxObj2.height && PosObj1.y + BoxObj1.height >= PosObj2.y) {
+			return true;
+		}
+	}
+	return false;
+}
+
+//Reverse the Y axis of the ball
+void GameState::BounceBallY() {
+	std::cout << "bournce y" << std::endl;
+	auto& velocityComponent = m_ball.get<Nz::VelocityComponent>();
+	auto velocity = velocityComponent.GetLinearVelocity();
+	velocity.y = -velocity.y;
+	velocityComponent.UpdateLinearVelocity(velocity);
+}
+
+//Reverse the X axis of the ball
+void GameState::BounceBallX() {
+	std::cout << "bounce x" << std::endl;
+	auto& velocityComponent = m_ball.get<Nz::VelocityComponent>();
+	auto velocity = velocityComponent.GetLinearVelocity();
+	velocity.x = -velocity.x;
+	velocityComponent.UpdateLinearVelocity(velocity);
+}
+
+//Check if the ball is in collision with something
+void GameState::checkPhysics() {
+	if (isInCollision(m_ball, m_leftPad) || isInCollision(m_ball, m_rightPad)) {
+		BounceBallX();
+	} 
+	else if (isInCollision(m_ball, m_upperBord) || isInCollision(m_ball, m_lowerBord)) {
+		BounceBallY();
+	}
+	else if (isInCollision(m_ball, m_leftBord)) {
 		ResetBall();
-	};
-	physWorld.RegisterCallbacks(BALL_COLLISION_ID, BORDER_COLLISION_ID, callbackBallBorder);
-
-	static Nz::Vector2f originalVelocity;
-
-	// We add another callback to make bounce the ball on the pad
-	Nz::PhysWorld2D::Callback callbackBallPad;
-	callbackBallPad.preSolveCallback = [](Nz::PhysWorld2D& w, Nz::RigidBody2D& ball, Nz::RigidBody2D& pad, void* userdata) -> bool {
-		originalVelocity = ball.GetVelocity();
-		return true;
-	};
-	callbackBallPad.postSolveCallback = [](Nz::PhysWorld2D& w, Nz::RigidBody2D& ball, Nz::RigidBody2D& pad, void* userdata) -> void {
-		Nz::Vector2f resultingVelocity = originalVelocity;
-		if (ball.GetPosition().x < pad.GetPosition().x)
-			resultingVelocity.x = -resultingVelocity.x;
-		else
-			resultingVelocity.x = resultingVelocity.x;
-		ball.SetVelocity(resultingVelocity);
-	};
-	physWorld.RegisterCallbacks(BALL_COLLISION_ID, PAD_COLLISION_ID, callbackBallPad);
+	}
+	else if (isInCollision(m_ball, m_rightBord)) {
+		ResetBall();
+	}
 }
 ```
 
@@ -329,26 +355,70 @@ Tout fonctionne pour le moment, mais ce n'est toujours pas un jeu. En effet, on 
 
 ```cpp
 // Called from constructor
-void GameState::AddKeyboard(Nz::RenderWindow& window)
-{
-	Nz::EventHandler& eventHandler = window.GetEventHandler();
-	eventHandler.OnKeyPressed.Connect([this](const Nz::EventHandler*, const Nz::WindowEvent::KeyEvent& e)
-	{
-		Ndk::PhysicsComponent2D& rightPad= m_rightPad->GetComponent<Ndk::PhysicsComponent2D>();
-		float velocity = 100.f;
-		// Player one got Up and Down keys
-		if (e.code == Nz::Keyboard::Up)
-			rightPad.SetVelocity(Nz::Vector2f(0.f, -velocity));
-		else if (e.code == Nz::Keyboard::Down)
-			rightPad.SetVelocity(Nz::Vector2f(0.f, velocity));
+void GameState::AddKeyboard(Nz::Window& window) {
+	Nz::WindowEventHandler& eventHandler = window.GetEventHandler();
 
-		// Player two got Z and S keys
-		Ndk::PhysicsComponent2D& leftPad = m_leftPad->GetComponent<Ndk::PhysicsComponent2D>();
-		if (e.code == Nz::Keyboard::Z)
-			leftPad.SetVelocity(Nz::Vector2f(0.f, -velocity));
-		else if (e.code == Nz::Keyboard::S)
-			leftPad.SetVelocity(Nz::Vector2f(0.f, velocity));
+	Nz::VelocityComponent& rightPad = m_rightPad.get<Nz::VelocityComponent>();
+	Nz::VelocityComponent& leftPad = m_leftPad.get<Nz::VelocityComponent>();
+
+    //When the player press one key
+	eventHandler.OnKeyPressed.Connect([&](const Nz::WindowEventHandler*, const Nz::WindowEvent::KeyEvent& key) {
+		float velocity = 500.f;
+
+        //Player A go up
+		if (key.scancode == Nz::Keyboard::Scancode::Up)
+			rightPad.UpdateLinearVelocity(Nz::Vector2f(0.f, velocity));
+        //Player A do down
+		else if (key.scancode == Nz::Keyboard::Scancode::Down)
+			rightPad.UpdateLinearVelocity(Nz::Vector2f(0.f, -velocity));
+		//Player B go up
+		if (key.virtualKey == Nz::Keyboard::VKey::Z)
+			leftPad.UpdateLinearVelocity(Nz::Vector2f(0.f, velocity));
+        //Player B do down
+		else if (key.virtualKey == Nz::Keyboard::VKey::S)
+			leftPad.UpdateLinearVelocity(Nz::Vector2f(0.f, -velocity));
 	});
+
+    //When the player release one key
+	eventHandler.OnKeyReleased.Connect([&](const Nz::WindowEventHandler*, const Nz::WindowEvent::KeyEvent& key) {
+		if (key.scancode == Nz::Keyboard::Scancode::Up)
+			rightPad.UpdateLinearVelocity(Nz::Vector2f(0.f, 0.f));
+		else if (key.scancode == Nz::Keyboard::Scancode::Down)
+			rightPad.UpdateLinearVelocity(Nz::Vector2f(0.f, 0.f));
+		
+		if (key.virtualKey == Nz::Keyboard::VKey::Z)
+			leftPad.UpdateLinearVelocity(Nz::Vector2f(0.f, 0.f));
+		else if (key.virtualKey == Nz::Keyboard::VKey::S)
+			leftPad.UpdateLinearVelocity(Nz::Vector2f(0.f, 0.f));
+	});
+}
+```
+
+## Score
+
+Il ne manque plus qu'un petit score pour que notre jeu soit complet. Pour cela, nous allons utiliser les même méthodes que dans [(FR) Tutoriel: [01] Hello World](https://github.com/NazaraEngine/NazaraEngine/wiki/(FR)-Tutoriel:-%5B01%5D-Hello-World).
+
+Il ne faut pas oublier de créer un int pour chaque joueur contenant leur score respectif et une entiée pour ce score. Il ne faut pas oublier aussi d'ajouter un point lorsque la balle rencontre un des deux murs verticaux.
+
+```cpp
+//Called from ResetBall()
+void GameState::UpdateScore() {
+	m_score.destroy();
+	m_score = m_world.CreateEntity();
+	
+	Nz::SimpleTextDrawer textDrawer;
+	textDrawer.SetText(std::format("{} - {}", PlayerAScore, PlayerBScore));
+	textDrawer.SetCharacterSize(72);
+	textDrawer.SetOutlineThickness(4.f);
+
+	std::shared_ptr<Nz::TextSprite> textSprite = std::make_shared<Nz::TextSprite>();
+	textSprite->Update(textDrawer);
+
+	auto& gfxComponent = m_score.get_or_emplace<Nz::GraphicsComponent>();
+	gfxComponent.AttachRenderable(textSprite);
+
+	auto& nodeComponent = m_score.get_or_emplace<Nz::NodeComponent>();
+	nodeComponent.SetPosition(Nz::Vector2f(m_windowSize.x / 2 - gfxComponent.GetAABB().width / 2, m_windowSize.y - 10 - gfxComponent.GetAABB().height));
 }
 ```
 
