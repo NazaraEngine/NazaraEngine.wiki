@@ -215,7 +215,7 @@ Commençons par décrire notre texte à l'aide d'un `SimpleTextDrawer`:
     Nz::SimpleTextDrawer textDrawer;
     textDrawer.SetText("Hello world !");
     textDrawer.SetCharacterSize(72);
-    textDrawer.SetOutlineThickness(4.f);
+    textDrawer.SetTextOutlineThickness(4.f);
 ```
 
 Ici nous décrivons un texte "Hello world !" de taille 72 pixels, avec une bordure de 4 pixels. L'ordre des appels n'a ici aucune importance.  
@@ -288,7 +288,7 @@ int main()
     Nz::SimpleTextDrawer textDrawer;
     textDrawer.SetText("Hello world !");
     textDrawer.SetCharacterSize(72);
-    textDrawer.SetOutlineThickness(4.f);
+    textDrawer.SetTextOutlineThickness(4.f);
 
     std::shared_ptr<Nz::TextSprite> textSprite = std::make_shared<Nz::TextSprite>();
     textSprite->Update(textDrawer);
@@ -359,7 +359,7 @@ int main()
     Nz::SimpleTextDrawer textDrawer;
     textDrawer.SetText("Hello world !");
     textDrawer.SetCharacterSize(72);
-    textDrawer.SetOutlineThickness(4.f);
+    textDrawer.SetTextOutlineThickness(4.f);
 
     std::shared_ptr<Nz::TextSprite> textSprite = std::make_shared<Nz::TextSprite>();
     textSprite->Update(textDrawer);
