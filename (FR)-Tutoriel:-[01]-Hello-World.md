@@ -264,7 +264,7 @@ Rajoutez donc ce code :
 Et observez le résultat !
 
 ```c++
-##include <Nazara/Core.hpp>
+#include <Nazara/Core.hpp>
 #include <Nazara/Graphics.hpp>
 #include <Nazara/Platform/WindowingAppComponent.hpp>
 #include <Nazara/Renderer.hpp>
