@@ -15,7 +15,7 @@ Retour sur le moteur, les fenêtres sont symbolisées par la classe `Nz::Window`
 ```cpp
 #include <Nazara/Core.hpp>
 #include <Nazara/Graphics.hpp>
-#include <Nazara/Platform/AppWindowingComponent.hpp>
+#include <Nazara/Platform/WindowingAppComponent.hpp>
 #include <Nazara/Renderer.hpp>
 #include <Nazara/Utility.hpp>
 #include <iostream>
@@ -25,11 +25,11 @@ int main()
     Nz::Application<Nz::Graphics> app;
 
     // Création de la fenêtre
-    auto& windowing = app.AddComponent<Nz::AppWindowingComponent>();
+    auto& windowing = app.AddComponent<Nz::WindowingAppComponent>();
     Nz::Window& mainWindow = windowing.CreateWindow(Nz::VideoMode(1280, 720), "Tut02 - Events");
 
     // Ajout d'un monde
-    auto& ecs = app.AddComponent<Nz::AppEntitySystemComponent>();
+    auto& ecs = app.AddComponent<Nz::EntitySystemAppComponent>();
     auto& world = ecs.AddWorld<Nz::EnttWorld>();
 
     Nz::RenderSystem& renderSystem = world.AddSystem<Nz::RenderSystem>();
@@ -40,7 +40,7 @@ int main()
     {
         cameraEntity.emplace<Nz::NodeComponent>();
 
-        auto& cameraComponent = cameraEntity.emplace<Nz::CameraComponent>(&windowSwapchain, Nz::ProjectionType::Orthographic);
+        auto& cameraComponent = cameraEntity.emplace<Nz::CameraComponent>(std::make_shared<Nz::RenderWindow>(windowSwapchain), Nz::ProjectionType::Orthographic);
         cameraComponent.UpdateClearColor(Nz::Color(0.46f, 0.48f, 0.84f, 1.f));
     }
 
@@ -117,7 +117,7 @@ Ajoutez le code suivant :
 
 Observez que le bouton "fermer" de la fenêtre fonctionne à nouveau.
 
-__Note: Ce qu'il se passe ici est un peu différent de la situation initiale, de base c'est la fermeture de la fenêtre qui est détectée par le `Nz::AppWindowingComponent` et qui cause la fermeture de l'application. Ici nous fermons directement l'application ce qui entraîne la fermeture de la fenêtre. Avec une seule fenêtre cela ne fait aucune différence, mais cela en ferait si vous en aviez plusieur, essayez donc !__
+__Note: Ce qu'il se passe ici est un peu différent de la situation initiale, de base c'est la fermeture de la fenêtre qui est détectée par le `Nz::WindowingAppComponent` et qui cause la fermeture de l'application. Ici nous fermons directement l'application ce qui entraîne la fermeture de la fenêtre. Avec une seule fenêtre cela ne fait aucune différence, mais cela en ferait si vous en aviez plusieur, essayez donc !__
 
 Et maintenant, essayons de nous attacher à l'événement **OnKeyPressed**:
 ```cpp
