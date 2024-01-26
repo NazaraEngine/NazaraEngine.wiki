@@ -23,7 +23,7 @@ Nous partirons de ce code de base, courant en C++ :
 
 ```c++
 #include <iostream>
-    
+
 int main()
 {
     return EXIT_SUCCESS;
@@ -36,7 +36,7 @@ Pour commencer, nous allons instancier un objet de type `Nz::Application` (du mo
 #include <Nazara/Core.hpp>
 #include <Nazara/Graphics.hpp>
 #include <iostream>
-    
+
 int main()
 {
     Nz::Application<Nz::Graphics> app;
@@ -50,10 +50,10 @@ Cette méthode va faire tourner une boucle infinie, si vous exécutez le code ma
 
 De base, une application ne fait pas grand chose, mais nous allons pouvoir lui rajouter des composants (`ApplicationComponent`), ceux-ci permettent de remplir les différentes fonctions dont nous avons besoin, encore une fois de façon modulaire.
 
-Dans cet exemple, comme nous souhaitons ouvrir une fenêtre, nous allons rajouter un `AppWindowingComponent` et lui demander d'en ouvrir une pour nous.
-Rajoutez le header `#include <Nazara/Platform/AppWindowingComponent.hpp>` pour y avoir accès et rajoutez ceci avant le `return`:
+Dans cet exemple, comme nous souhaitons ouvrir une fenêtre, nous allons rajouter un `WindowingAppComponent` et lui demander d'en ouvrir une pour nous.
+Rajoutez le header `#include <Nazara/Platform/WindowingAppComponent.hpp>` pour y avoir accès et rajoutez ceci avant le `return`:
 ```cpp
-    auto& windowing = app.AddComponent<Nz::AppWindowingComponent>();
+    auto& windowing = app.AddComponent<Nz::WindowingAppComponent>();
 ```
 
 Ceci rajoute un composant applicatif permettant de s'occuper du fenêtrage et de récupérer une référence dessus. C'est via ce composant que nous allons pouvoir gérer toutes les fenêtres (ou plus souvent, l'unique fenêtre) de notre application.
@@ -70,21 +70,21 @@ Nous obtenons donc le code suivant :
 ```c++
 #include <Nazara/Core.hpp>
 #include <Nazara/Graphics.hpp>
-#include <Nazara/Platform/AppWindowingComponent.hpp>
+#include <Nazara/Platform/WindowingAppComponent.hpp>
 #include <iostream>
-    
+
 int main()
 {
     Nz::Application<Nz::Graphics> app;
 
-    auto& windowing = app.AddComponent<Nz::AppWindowingComponent>();
+    auto& windowing = app.AddComponent<Nz::WindowingAppComponent>();
     Nz::Window& mainWindow = windowing.CreateWindow(Nz::VideoMode(1280, 720), "Tut01 - Hello world");
 
     return app.Run();
 }
 ```
 
-Normalement en exécutant ce bout de code, vous devriez voir apparaitre une fenêtre de la taille et du titre demandés, que vous pouvez redimensionner, déplacer, et fermer (ce qui ferma l'application). Tout ceci est grâce au `Nz::AppWindowingComponent`.
+Normalement en exécutant ce bout de code, vous devriez voir apparaitre une fenêtre de la taille et du titre demandés, que vous pouvez redimensionner, déplacer, et fermer (ce qui ferma l'application). Tout ceci est grâce au `Nz::WindowingAppComponent`.
 
 ![image](https://user-images.githubusercontent.com/3002461/215321047-bb849679-c4fe-4339-9fda-39f59d771784.png)
 
@@ -97,10 +97,10 @@ EnTT est un ECS (Entity-Component-System), qui permet de gérer des _entités_ (
 
 _Note: Il est tout à fait possible d'utiliser le moteur avec une autre bibliothèque qu'EnTT via l'interface plus bas niveau du moteur, ce n'est pas exposé dans ce tutoriel pour des mesures de simplicité._
 
-Commençons par rajouter le composant gérant les mondes à notre application, `Nz::AppEntitySystemComponent`, et demandons-lui ensuite de nous créer un monde utilisant EnTT, un `Nz::EnttWorld`.
+Commençons par rajouter le composant gérant les mondes à notre application, `Nz::EntitySystemAppComponent`, et demandons-lui ensuite de nous créer un monde utilisant EnTT, un `Nz::EnttWorld`.
 
 ```cpp
-    auto& ecs = app.AddComponent<Nz::AppEntitySystemComponent>();
+    auto& ecs = app.AddComponent<Nz::EntitySystemAppComponent>();
     auto& world = ecs.AddWorld<Nz::EnttWorld>();
 ```
 
@@ -146,11 +146,21 @@ Nous pouvons donc simplement ajouter une position à notre caméra comme ceci:
     cameraEntity.emplace<Nz::NodeComponent>();
 ```
 
-Et pour vraiment en faire une entité digne du nom de caméra, ajoutons-lui maintenant un `CameraComponent`, contrairement au `NodeComponent` celui-ci nécessite des paramètres de construction, à savoir la cible du rendu (notre swapchain) et le type de projection utilisée (si ce terme vous parait obscur, sachez qu'on utilise le plus généralement une projection orthographique en 2D et une projection de type perspective en 3D).
+Et pour vraiment en faire une entité digne du nom de caméra, ajoutons-lui maintenant un `CameraComponent`, contrairement au `NodeComponent` celui-ci nécessite des paramètres de construction, à savoir la cible du rendu.
 
-Ajoutez donc ceci.
+Il va nous falloir un objet faisant le pont entre notre caméra et notre swapchain (RenderTarget), nous aurons ici besoin d'un objet `RenderWindow`, qui est un objet léger permettant le rendu sur une swapchain (il existe également `RenderTexture` permettant de faire ce qu'on appelle du Render-To-Texture, mais ce sera pous la suite).
+
 ```cpp
-    auto& cameraComponent = cameraEntity.emplace<Nz::CameraComponent>(&windowSwapchain, Nz::ProjectionType::Orthographic);
+// Construction d'un objet dérivé de Nz::RenderTarget dans un pointeur intelligent
+std::make_shared<Nz::RenderWindow>(windowSwapchain)
+```
+(si vous n'êtes pas familier avec les pointeurs intelligents, ce n'est pas grave, passez à la suite)
+
+Le second paramètre est le type de projection utilisée (si ce terme vous parait obscur, sachez qu'on utilise le plus généralement une projection orthographique en 2D et une projection de type perspective en 3D).
+
+En résumé, ajoutez donc ceci.
+```cpp
+    auto& cameraComponent = cameraEntity.emplace<Nz::CameraComponent>(std::make_shared<Nz::RenderWindow>(windowSwapchain), Nz::ProjectionType::Orthographic);
     cameraComponent.UpdateClearColor(Nz::Color(0.46f, 0.48f, 0.84f, 1.f));
 ```
 
@@ -165,7 +175,7 @@ Et voilà ce que vous devriez obtenir à ce stade :
 ```cpp
 #include <Nazara/Core.hpp>
 #include <Nazara/Graphics.hpp>
-#include <Nazara/Platform/AppWindowingComponent.hpp>
+#include <Nazara/Platform/WindowingAppComponent.hpp>
 #include <Nazara/Renderer.hpp>
 #include <Nazara/Utility.hpp>
 #include <iostream>
@@ -175,10 +185,10 @@ int main()
     // Mise en place de l'application, de la fenêtre et du monde
     Nz::Application<Nz::Graphics> app;
 
-    auto& windowing = app.AddComponent<Nz::AppWindowingComponent>();
+    auto& windowing = app.AddComponent<Nz::WindowingAppComponent>();
     Nz::Window& mainWindow = windowing.CreateWindow(Nz::VideoMode(1280, 720), "Tut01 - Hello world");
 
-    auto& ecs = app.AddComponent<Nz::AppEntitySystemComponent>();
+    auto& ecs = app.AddComponent<Nz::EntitySystemAppComponent>();
     auto& world = ecs.AddWorld<Nz::EnttWorld>();
 
     auto& renderSystem = world.AddSystem<Nz::RenderSystem>();
@@ -189,7 +199,7 @@ int main()
     {
         cameraEntity.emplace<Nz::NodeComponent>();
 
-        auto& cameraComponent = cameraEntity.emplace<Nz::CameraComponent>(&windowSwapchain, Nz::ProjectionType::Orthographic);
+        auto& cameraComponent = cameraEntity.emplace<Nz::CameraComponent>(std::make_shared<Nz::RenderWindow>(windowSwapchain), Nz::ProjectionType::Orthographic);
         cameraComponent.UpdateClearColor(Nz::Color(0.46f, 0.48f, 0.84f, 1.f));
     }
 
@@ -256,7 +266,7 @@ Et observez le résultat !
 ```c++
 ##include <Nazara/Core.hpp>
 #include <Nazara/Graphics.hpp>
-#include <Nazara/Platform/AppWindowingComponent.hpp>
+#include <Nazara/Platform/WindowingAppComponent.hpp>
 #include <Nazara/Renderer.hpp>
 #include <Nazara/Utility.hpp>
 #include <iostream>
@@ -266,10 +276,10 @@ int main()
     // Mise en place de l'application, de la fenêtre et du monde
     Nz::Application<Nz::Graphics> app;
 
-    auto& windowing = app.AddComponent<Nz::AppWindowingComponent>();
+    auto& windowing = app.AddComponent<Nz::WindowingAppComponent>();
     Nz::Window& mainWindow = windowing.CreateWindow(Nz::VideoMode(1280, 720), "Tut01 - Hello world");
 
-    auto& ecs = app.AddComponent<Nz::AppEntitySystemComponent>();
+    auto& ecs = app.AddComponent<Nz::EntitySystemAppComponent>();
     auto& world = ecs.AddWorld<Nz::EnttWorld>();
 
     auto& renderSystem = world.AddSystem<Nz::RenderSystem>();
@@ -280,7 +290,7 @@ int main()
     {
         cameraEntity.emplace<Nz::NodeComponent>();
 
-        auto& cameraComponent = cameraEntity.emplace<Nz::CameraComponent>(&windowSwapchain, Nz::ProjectionType::Orthographic);
+        auto& cameraComponent = cameraEntity.emplace<Nz::CameraComponent>(std::make_shared<Nz::RenderWindow>(windowSwapchain), Nz::ProjectionType::Orthographic);
         cameraComponent.UpdateClearColor(Nz::Color(0.46f, 0.48f, 0.84f, 1.f));
     }
 
@@ -327,7 +337,7 @@ Avec notre code final :
 ```c++
 #include <Nazara/Core.hpp>
 #include <Nazara/Graphics.hpp>
-#include <Nazara/Platform/AppWindowingComponent.hpp>
+#include <Nazara/Platform/WindowingAppComponent.hpp>
 #include <Nazara/Renderer.hpp>
 #include <Nazara/Utility.hpp>
 #include <iostream>
@@ -337,10 +347,10 @@ int main()
     // Mise en place de l'application, de la fenêtre et du monde
     Nz::Application<Nz::Graphics> app;
 
-    auto& windowing = app.AddComponent<Nz::AppWindowingComponent>();
+    auto& windowing = app.AddComponent<Nz::WindowingAppComponent>();
     Nz::Window& mainWindow = windowing.CreateWindow(Nz::VideoMode(1280, 720), "Tut01 - Hello world");
 
-    auto& ecs = app.AddComponent<Nz::AppEntitySystemComponent>();
+    auto& ecs = app.AddComponent<Nz::EntitySystemAppComponent>();
     auto& world = ecs.AddWorld<Nz::EnttWorld>();
 
     auto& renderSystem = world.AddSystem<Nz::RenderSystem>();
@@ -351,7 +361,7 @@ int main()
     {
         cameraEntity.emplace<Nz::NodeComponent>();
 
-        auto& cameraComponent = cameraEntity.emplace<Nz::CameraComponent>(&windowSwapchain, Nz::ProjectionType::Orthographic);
+        auto& cameraComponent = cameraEntity.emplace<Nz::CameraComponent>(std::make_shared<Nz::RenderWindow>(windowSwapchain), Nz::ProjectionType::Orthographic);
         cameraComponent.UpdateClearColor(Nz::Color(0.46f, 0.48f, 0.84f, 1.f));
     }
 
