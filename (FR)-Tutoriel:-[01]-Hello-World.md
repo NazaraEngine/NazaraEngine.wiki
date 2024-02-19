@@ -325,7 +325,7 @@ Rajoutez ce dernier bout de code après avoir attaché le texte au GraphicsCompo
 ```c++
         Nz::Boxf textBox = textSprite->GetAABB();
         Nz::Vector2ui windowSize = mainWindow.GetSize();
-        nodeComponent.SetPosition(windowSize.x / 2 - textBox.width / 2, windowSize.y / 2 - textBox.height / 2);
+        nodeComponent.SetPosition({ windowSize.x / 2 - textBox.width / 2, windowSize.y / 2 - textBox.height / 2 });
 ```
 
 Ce qu'il fait est clair, nous récupérons l'AABB (Axis-Aligned Bounding Box) du composant graphique de notre entité, c'est-à-dire la 'boite' qui l'englobe (et qui contient donc sa taille). Nous nous servons ensuite des dimensions de notre texte et de la fenêtre pour positionner le texte exactement au centre de celle-ci.
@@ -383,7 +383,7 @@ int main()
 
         Nz::Boxf textBox = textSprite->GetAABB();
         Nz::Vector2ui windowSize = mainWindow.GetSize();
-        nodeComponent.SetPosition(windowSize.x / 2 - textBox.width / 2, windowSize.y / 2 - textBox.height / 2);
+        nodeComponent.SetPosition({ windowSize.x / 2 - textBox.width / 2, windowSize.y / 2 - textBox.height / 2 });
     }
 
     return app.Run();
