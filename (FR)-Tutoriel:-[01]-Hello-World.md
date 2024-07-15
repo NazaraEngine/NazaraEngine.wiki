@@ -12,7 +12,7 @@ add_requires("nazaraengine", { debug = is_mode("debug") })
 add_rules("mode.debug", "mode.release")
 
 set_runtimes(is_mode("debug") and "MDd" or "MD")
-set_languages("c++17")
+set_languages("c++20")
 
 target("NazaraProject")
     add_files("src/main.cpp")
