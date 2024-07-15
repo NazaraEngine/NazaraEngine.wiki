@@ -45,7 +45,7 @@ add_repositories("nazara-repo https://github.com/NazaraEngine/xmake-repo.git")
 add_requires("nazaraengine", { debug = is_mode("debug") })
 
 set_runtimes(is_mode("debug") and "MDd" or "MD")
-set_languages("c++17")
+set_languages("c++20")
 
 target("NazaraProject")
     add_files("src/main.cpp")
