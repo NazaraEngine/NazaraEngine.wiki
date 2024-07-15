@@ -14,6 +14,8 @@ add_rules("mode.debug", "mode.release")
 set_runtimes(is_mode("debug") and "MDd" or "MD")
 set_languages("c++20")
 
+add_defines("NAZARA_ENTT")
+
 target("NazaraProject")
     add_files("src/main.cpp")
     add_packages("nazaraengine", { components = {"graphics"} })
