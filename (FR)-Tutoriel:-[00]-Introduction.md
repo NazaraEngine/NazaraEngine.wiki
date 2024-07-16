@@ -20,6 +20,7 @@ Nazara est divisé en différents modules, chacun exposant un ensemble différen
 * Module de rendu OpenGL (NazaraRenderer)
 * Module graphique (NazaraGraphics)
 * Module plateforme (NazaraPlatform)
+* Module de rendu textuel (NazaraTextRenderer)
 * Module de widgets (NazaraWidgets)
 
 Ces différents modules sont pour la plupart indépendants à l'exception de certains (liés notamment au rendu) répartis dans une certaine hiérarchie (par exemple le module graphique nécessite le module de rendu).
