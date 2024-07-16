@@ -8,7 +8,7 @@ Nazara Engine (en bon français, le moteur de jeu Nazara) est un ensemble de bib
 
 Pour ce faire, le moteur fournit un ensemble de fonctionnalités de rendu, réseau, audio, scripting, etc.
 
-Le moteur est développé en C++17 et il vous faudra donc au moins cette version pour l'utiliser.
+Le moteur est développé en C++20 et il vous faudra donc au moins cette version pour l'utiliser.
 
 Nazara est divisé en différents modules, chacun exposant un ensemble différent de fonctionnalités spécifiques dont voici la liste:
 * Noyau (NazaraCore)
@@ -78,7 +78,7 @@ include(${CMAKE_BINARY_DIR}/xrepo.cmake)
 xrepo_package("nazaraengine")
 
 set_property(TARGET NazaraProject PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
-set_property(TARGET NazaraProject PROPERTY CXX_STANDARD 17)
+set_property(TARGET NazaraProject PROPERTY CXX_STANDARD 20)
 
 add_executable(NazaraProject "")
 target_sources(NazaraProject PRIVATE
