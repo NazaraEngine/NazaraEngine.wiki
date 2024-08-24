@@ -1,3 +1,5 @@
+# ⚠️ Cette page wiki concerne une ancienne version du moteur (branche legacy), elles sont gardées à titre informatif mais ne sont pas à jour pour la version actuelle de Nazara  
+
 # Introduction
 Pour cette introduction nous allons utiliser [l'exemple First Scene de Lynix](https://github.com/DigitalPulseSoftware/NazaraEngine/blob/master/examples/FirstScene/main.cpp)
 
