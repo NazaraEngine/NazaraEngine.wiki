@@ -1,3 +1,5 @@
+# ⚠️ Cette page wiki concerne une ancienne version du moteur (branche legacy), elles sont gardées à titre informatif mais ne sont pas à jour pour la version actuelle de Nazara  
+
 # Introduction
 Dans ce tuto, il sera considéré que le [Tutoriel 01](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel:-%5B01%5D-Hello-World) est lu et compris. La programmation en Lua ne sera pas expliqué, donc considéré aussi comme maîtrisé.
 
