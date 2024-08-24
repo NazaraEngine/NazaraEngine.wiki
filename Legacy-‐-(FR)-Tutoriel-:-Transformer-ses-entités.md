@@ -1,3 +1,5 @@
+# ⚠️ Cette page wiki concerne une ancienne version du moteur (branche legacy), elles sont gardées à titre informatif mais ne sont pas à jour pour la version actuelle de Nazara  
+
 ## Introduction
   Ce tutoriel a pour but de vous apprendre à **transformer** vos entités (changer leur position, leur rotation, leur échelle, etc...) avec Nazara. Pour ce faire, je vous invite à lire au préalable les deux tutoriels ci-dessous :
 * [Tutoriel 01 : Hello World !](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel-01---Hello-World)
