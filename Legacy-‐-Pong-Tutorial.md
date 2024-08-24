@@ -1,3 +1,5 @@
+# ⚠️ This wiki page is about an older version of Nazara (legacy branch), those are kept for informative purpose but are not meaningful for current Nazara version
+
 # Introduction
 
 In this tutorial, we will see how to make a simple pong. We will proceed in stages and try to explain the evolution of this mini-project as well as possible. We will start by defining the project and synthesizing its concept. We will continue to define the common basis for most applications to use the engine. Then, we will add the notion of state and quickly show how to display objects. Naturally, the notions of physics will follow and we will end with a brief discussion of the control part.
