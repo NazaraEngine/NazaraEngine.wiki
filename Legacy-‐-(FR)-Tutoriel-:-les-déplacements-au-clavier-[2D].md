@@ -1,3 +1,5 @@
+# ⚠️ Cette page wiki concerne une ancienne version du moteur (branche legacy), elles sont gardées à titre informatif mais ne sont pas à jour pour la version actuelle de Nazara  
+
 ## Introduction
 Ce tutoriel à pour but de vous apprendre à gérer les évènements clavier pour déplacer un sprite 2D. Notez que les connaissances du **tutoriel 01 : hello world** ([ici](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel-01---Hello-World)) ainsi que celles du **Tutoriel sur les sprites (débutant)** ([ici](https://github.com/DigitalPulseSoftware/NazaraEngine/wiki/(FR)-Tutoriel-:-les-Sprites-(d%C3%A9butant)---%5B2D%5D)) sont nécessaires à la compréhension et à la mise en place du code au fur-et-à-mesure.
 
