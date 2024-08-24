@@ -1,3 +1,5 @@
+# ⚠️ Cette page wiki concerne une ancienne version du moteur (branche legacy), elles sont gardées à titre informatif mais ne sont pas à jour pour la version actuelle de Nazara  
+
 ## Introduction
 Vous avez, avec les précédents tutoriels, appris à créer des entités, à les mouvoir dans l'espace, à les modifier, etc ... ce qui est déjà très bien. Dans ce tutoriel, on va aborder une autre facette des jeux vidéo, les states (ou états).   
 Pour commencer, je vais tout d’abord vous poser une question :
