@@ -1,3 +1,5 @@
+# ⚠️ Cette page wiki concerne une ancienne version du moteur (branche legacy), elles sont gardées à titre informatif mais ne sont pas à jour pour la version actuelle de Nazara  
+
 ## Introduction
 Vous avez certainement accompli le tutoriel de base. Vous avez donc... les bases (lol) à l'utilisation de _Nazara_. Seulement, vous souhaiteriez savoir comment **afficher des images** dans votre monde, et ce, sans passer quinze plombes à chercher sur la doc ou à quémander sur des forums. Ce didacticiel est donc fait pour vous(ou pas, si cette description ne vous correspond pas).
 
