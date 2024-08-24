@@ -1,3 +1,5 @@
+# ⚠️ Cette page wiki concerne une ancienne version du moteur (branche legacy), elles sont gardées à titre informatif mais ne sont pas à jour pour la version actuelle de Nazara  
+
 # Configuration d'un projet Nazara sous Visual Studio
 
 Ce tutoriel vous expliquera comment configurer un nouveau projet avec l'IDE Visual Studio et les binaires déjà compilés téléchargeables [ici](https://github.com/DigitalPulseSoftware/NazaraEngine/releases). J'utiliserai ici VS 2017 et la version x64 de Nazara.
