@@ -1,3 +1,5 @@
+# ⚠️ Cette page wiki concerne une ancienne version du moteur (branche legacy), elles sont gardées à titre informatif mais ne sont pas à jour pour la version actuelle de Nazara  
+
 Cette page regroupe un ensemble de [snippets](https://fr.wikipedia.org/wiki/Snippet) (bouts de code limités démontrant une possibilité).
 
 # Module graphique
