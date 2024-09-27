@@ -179,7 +179,7 @@ Et voilà ce que vous devriez obtenir à ce stade :
 #include <Nazara/Graphics.hpp>
 #include <Nazara/Platform/WindowingAppComponent.hpp>
 #include <Nazara/Renderer.hpp>
-#include <Nazara/Utility.hpp>
+#include <Nazara/TextRenderer.hpp>
 #include <iostream>
 
 int main()
@@ -270,7 +270,7 @@ Et observez le résultat !
 #include <Nazara/Graphics.hpp>
 #include <Nazara/Platform/WindowingAppComponent.hpp>
 #include <Nazara/Renderer.hpp>
-#include <Nazara/Utility.hpp>
+#include <Nazara/TextRenderer.hpp>
 #include <iostream>
 
 int main()
@@ -341,7 +341,7 @@ Avec notre code final :
 #include <Nazara/Graphics.hpp>
 #include <Nazara/Platform/WindowingAppComponent.hpp>
 #include <Nazara/Renderer.hpp>
-#include <Nazara/Utility.hpp>
+#include <Nazara/TextRenderer.hpp>
 #include <iostream>
 
 int main()
