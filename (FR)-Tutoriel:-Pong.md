@@ -411,7 +411,7 @@ Il ne faut pas oublier de créer un int pour chaque joueur contenant leur score 
 ```cpp
 //Called from ResetBall()
 void GameState::UpdateScore() {
-		if (m_score.operator bool()) {
+	if (m_score.operator bool()) {
 		m_score.destroy();
 	}
 	m_score = m_world.CreateEntity();
