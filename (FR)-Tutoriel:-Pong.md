@@ -121,20 +121,19 @@ La définition de cette classe est un peu plus technique, nous donnerons le code
 
 #include <Nazara/Graphics/Sprite.hpp>
 #include <Nazara/Platform/Window.hpp>
-#include <Nazara/Utility.hpp>
 #include <Nazara/Graphics.hpp>
 
 #include <iostream>
 #include <format>
 
 // It is not a good practice to do that but it is intended to be simple
-const Nz::Vector2f PAD_SIZE					= Nz::Vector2f(10.f, 40.f);
-const Nz::Vector2f BALL_SIZE				= Nz::Vector2f(10.f, 10.f);
-const Nz::Vector2f HOZIRONTAL_BORD_SIZE     = Nz::Vector2f(1280.f, 10.f);
-const Nz::Vector2f VERTICAL_BORD_SIZE       = Nz::Vector2f(10.f, 720.f);
+const Nz::Vector2f PAD_SIZE = Nz::Vector2f(10.f, 40.f);
+const Nz::Vector2f BALL_SIZE = Nz::Vector2f(10.f, 10.f);
+const Nz::Vector2f HOZIRONTAL_BORD_SIZE = Nz::Vector2f(1280.f, 10.f);
+const Nz::Vector2f VERTICAL_BORD_SIZE = Nz::Vector2f(10.f, 720.f);
 
-GameState::GameState(Nz::EnttWorld& world, Nz::Window& window) : State(), m_windowSize(window.GetSize()), m_world(world){
-    // We create our entities at their respective positions, ball is centered and pads are set to left and right
+GameState::GameState(Nz::EnttWorld& world, Nz::Window& window) : State(), m_windowSize(window.GetSize()), m_world(world) {
+	// We create our entities at their respective positions, ball is centered and pads are set to left and right
 	m_ball = CreateEntity(world, m_windowSize / 2.f - BALL_SIZE / 2.f, "Ball");
 	m_leftPad = CreateEntity(world, Nz::Vector2f(10.f, m_windowSize.y / 2.f - PAD_SIZE.y / 2.f), "Pad");
 	m_rightPad = CreateEntity(world, Nz::Vector2f(m_windowSize.x - PAD_SIZE.x - 10, m_windowSize.y / 2.f - PAD_SIZE.y / 2.f), "Pad");
@@ -154,32 +153,39 @@ bool GameState::Update(Nz::StateMachine& fsm, Nz::Time elapsedTime)
 }
 
 entt::handle GameState::CreateEntity(Nz::EnttWorld& world, const Nz::Vector2f& position, const std::string& name) {
-    // We create a new entity
+	// We create a new entity
 	entt::handle entity = world.CreateEntity();
-    // We set the position (which is part of the node component, like the rotation or the scale)
-	Nz::NodeComponent& nodeComponent = entity.emplace<Nz::NodeComponent>();
-	nodeComponent.SetPosition(position);
+	{
+		// We set the position (which is part of the node component, like the rotation or the scale)
+		Nz::NodeComponent& nodeComponent = entity.emplace<Nz::NodeComponent>();
+		nodeComponent.SetPosition(position);
 
-    // We want to represent our entity
-	Nz::GraphicsComponent& graphicsComponent = entity.emplace<Nz::GraphicsComponent>();
-    // So we create a sprite, which is a simple 2D element (like a rectangle)
-	auto materialInstance = Nz::Graphics::Instance()->GetDefaultMaterials().basicMaterial->Instantiate();
-	std::shared_ptr<Nz::Sprite> sprite = std::make_shared<Nz::Sprite>(materialInstance);
+		// We want to represent our entity
+		Nz::GraphicsComponent& graphicsComponent = entity.emplace<Nz::GraphicsComponent>();
+		
+		// So we create a sprite, which is a simple 2D element (like a rectangle)
+		auto materialInstance = Nz::MaterialInstance::Instantiate(Nz::MaterialType::Basic);
+		std::shared_ptr<Nz::Sprite> sprite = std::make_shared<Nz::Sprite>(materialInstance);
 
-	if (name == "Pad") {
-		sprite->SetSize(PAD_SIZE);
-		sprite->SetColor(Nz::Color(1.f, 1.f, 1.f));
+
+		if (name == "Pad") {
+			sprite->SetSize(PAD_SIZE);
+			sprite->SetColor(Nz::Color(1.f, 1.f, 1.f));
+		}
+		else if (name == "Ball") {
+			sprite->SetSize(BALL_SIZE);
+			sprite->SetColor(Nz::Color(1.f, 0.f, 0.f));
+		}
+		// Now we attach the sprite on the entity such that our ball is red and our pads are white
+		graphicsComponent.AttachRenderable(sprite);
+
+		
+
+		// The entity is now ready to be moved
+		Nz::VelocityComponent& velocityComponent = entity.emplace<Nz::VelocityComponent>();
+
 	}
-	else if (name == "Ball"){
-		sprite->SetSize(BALL_SIZE);
-		sprite->SetColor(Nz::Color(1.f, 0.f, 0.f));
-	}
-    // Now we attach the sprite on the entity such that our ball is red and our pads are white
-	graphicsComponent.AttachRenderable(sprite);
 
-    // The entity is now ready to be moved
-	Nz::VelocityComponent& velocityComponent = entity.emplace<Nz::VelocityComponent>();
-	
 	return entity;
 }
 ```
