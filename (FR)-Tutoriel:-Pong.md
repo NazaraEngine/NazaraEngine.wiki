@@ -23,39 +23,41 @@ Ensuite, créons un fichier "main.cpp" qui contiendra le minimum nécessaire pou
 ```cpp
 #include <Nazara/Core.hpp>
 #include <Nazara/Graphics.hpp>
-#include <Nazara/Platform/AppWindowingComponent.hpp>
-#include <Nazara/Utility.hpp>
+#include <Nazara/Platform/WindowingAppComponent.hpp>
 #include <Nazara/Renderer.hpp>
+#include "State/GameState.hpp"
 
 int main()
 {
 	Nz::Application<Nz::Graphics> app;
 
-    // We add a window to our application
-	auto& windowing = app.AddComponent<Nz::AppWindowingComponent>();
-    // It will be (1280, 720) pixels with
+	// We add a window to our application
+	auto& windowing = app.AddComponent<Nz::WindowingAppComponent>();
+	// It will be (1280, 720) pixels with
 	Nz::Window& mainWindow = windowing.CreateWindow(Nz::VideoMode(1280, 720), "Pong");
-	
-    // We add an ecs which will handle the entities
-	auto& ecs = app.AddComponent<Nz::AppEntitySystemComponent>();
-    // We add the world which will handle the entities
+
+	// We add an ecs which will handle the entities
+	auto& ecs = app.AddComponent<Nz::EntitySystemAppComponent>();
+	// We add the world which will handle the entities
 	auto& world = ecs.AddWorld<Nz::EnttWorld>();
 
-    // We add a velocity system which will be usefull later
+	// We add a velocity system which will be usefull later
 	auto& velocitySystem = world.AddSystem<Nz::VelocitySystem>();
-	
-    // We add a render system which will render our entities
+
+	// We add a render system which will render our entities
 	auto& renderSystem = world.AddSystem<Nz::RenderSystem>();
 	Nz::WindowSwapchain& windowSwapchain = renderSystem.CreateSwapchain(mainWindow);
 
-    // We create our 2D camera which will render in our window
+	// We create our 2D camera which will render in our window
 	entt::handle cameraEntity = world.CreateEntity();
-	
-	cameraEntity.emplace<Nz::NodeComponent>();
-    // And, of course, say that it is a special entity to film
-	Nz::CameraComponent& cameraComponent = cameraEntity.emplace<Nz::CameraComponent>(&windowSwapchain, Nz::ProjectionType::Orthographic);
+	{
+		cameraEntity.emplace<Nz::NodeComponent>();
+		// And, of course, say that it is a special entity to film
+		auto& cameraComponent = cameraEntity.emplace<Nz::CameraComponent>(std::make_shared<Nz::RenderWindow>(windowSwapchain), Nz::ProjectionType::Orthographic);
+		//cameraComponent.UpdateClearColor(Nz::Color(0.46f, 0.48f, 0.84f, 1.f));
+	}
 
-    // We make it run
+	// We make it run
 	return app.Run();
 }
 ```
